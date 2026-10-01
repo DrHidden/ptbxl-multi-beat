@@ -21,12 +21,12 @@ Do ML models for ECG superclass classification perform equitably across sex and 
 **Layer 1: Five-superclass classification (primary analysis)**  
 Train and compare three models on PTB-XL diagnostic superclasses: NORM, MI, STTC, CD, HYP.
 
-**Models:**  logistic regression (statistical baseline), XGBoost (classical ML), and a deep learning model yet to be decided
+**Models:**  logistic regression (statistical baseline), XGBoost (classical ML), and a deep learning model yet to be decided (1D CNN vs ResNet)
 
 **Evaluation:**   macro AUROC on held-out test fold (fold 10, human-validated records only), AUPRC, sensitivity and specificity at stated threshold, calibration curve, SHAP feature importance and/or saliency map
 
 **Layer 2: Demographic equity analysis**  
-Stratify Layer 1 performance by sex and age group (under 40, 40 to 60, over 60). Report macro AUROC per subgroup per model. Assess whether performance gaps are consistent across model families.
+Stratify Layer 1 performance by sex and age group (<40, 40-60,>60). Report macro AUROC per subgroup per model. Assess whether performance gaps are consistent across model families.
 
 **Layer 3: Interface**  
 Streamlit app 
@@ -35,7 +35,7 @@ Streamlit app
 
 *Planned for post-course publication:*
 
-- LVH binary classification using PTB-XL+ pre-extracted voltage features plus demographic data (height, weight). 
+- LVH binary classification using PTB-XL+ pre-extracted voltage features plus demographic and anthropometric data. 
 - SHAP feature attribution on XGBoost. 
 - Three-way concordance analysis comparing model predictions, cardiologist labels, and 12SL automatic diagnostic statements. 
 - Demographic stratification of concordance patterns by sex and age group.
