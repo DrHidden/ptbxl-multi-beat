@@ -1,0 +1,16 @@
+#Data
+data/raw
+data/cleaned/
+*.csv
+
+#Models
+
+#Python
+__pycache__/
+*.pycache/
+.venv/
+venv/
+env/
+
+
+
