@@ -1,4 +1,4 @@
-# PTB-XL Beat Detective
+# PTB-XL EXSU 500 Project
 
 ## Project Overview
 This project benchmarks machine learning approaches for 12-lead ECG classification using the datasets above. We will compare three model families across five diagnostic superclasses and evaluate whether classification performance is equitable across sex and age groups.
