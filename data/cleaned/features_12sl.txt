@@ -1,0 +1,29 @@
+12SL feature list used by the models
+Output files: features_12sl.csv, features_12sl.txt
+Output file: data/cleaned/features_12sl.csv
+Date run: 2026-11-06 17:47:15
+
+WHAT THE FILE IS
+features_12sl.csv has one row per 12SL feature column in the source file, excluding ecg_id.
+Columns: feature_name; used_in_models (yes/no); in_baseline (yes for the baseline features);
+reason_if_not_used (filled only for dropped columns).
+
+SOURCE
+File: features/12sl_features.csv, PTB-XL comprehensive 12SL feature dataset, version 1.0.1
+Path: C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\raw\ptb-xl-a-comprehensive-electrocardiographic-feature-dataset-1.0.1\ptb-xl-a-comprehensive-electrocardiographic-feature-dataset-1.0.1\features\12sl_features.csv
+Size: 93203750 bytes
+sha256: cd805ec672c305d0d5079bb87c83d629b91cf3534ce18d3717a960998d5e8b29
+Checksum: matches SHA256SUMS.txt
+
+HOW THE LIST WAS BUILT (scripts/config.py)
+Used features = 12SL columns minus ecg_id and DROPPED.
+Dropped: P_Dur_Global, P_Off_Global, P_On_Global, PR_Int_Global, P_AxisFront_Global, HR_Atrial_Global.
+Reason: P-wave and atrial measurements are empty when no P wave is detected (mostly atrial fibrillation).
+Baseline features: HR__Global, QRS_Dur_Global, QT_IntBazett_Global, R_AxisFrontal_Global.
+
+COUNTS
+12SL columns, excluding ecg_id: 782
+Used in models (used_in_models = yes): 776
+Dropped (used_in_models = no): 6
+Baseline (in_baseline = yes): 4
+

@@ -1,0 +1,107 @@
+Run 1 sanity check (replicates Strodthoff et al. 2021, plain 1D CNN)
+Output file: data/cleaned/run1_sanity_check.csv
+Date run: 2026-11-06 17:47:15
+Script: scripts/01_prepare_data.py (pandas 3.0.5, numpy 2.5.2)
+
+INPUT FILES AND VERSIONS
+- ptbxl_database.csv
+    path: C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\raw\ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3\ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3\ptbxl_database.csv
+    size: 6594879 bytes
+    sha256: 7600de9c1b27d181d850b3c6038a35d7c3ddb6bb33b702e3a20252a6859d216b
+    checksum: matches SHA256SUMS.txt
+- scp_statements.csv
+    path: C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\raw\ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3\ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3\scp_statements.csv
+    size: 9720 bytes
+    sha256: ad05b0b1fcae83bb1230755ad9cfc7c96f303feddc08a4a9ad5bdc9ca63bac8f
+    checksum: matches SHA256SUMS.txt
+- 12sl_features.csv
+    path: C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\raw\ptb-xl-a-comprehensive-electrocardiographic-feature-dataset-1.0.1\ptb-xl-a-comprehensive-electrocardiographic-feature-dataset-1.0.1\features\12sl_features.csv
+    size: 93203750 bytes
+    sha256: cd805ec672c305d0d5079bb87c83d629b91cf3534ce18d3717a960998d5e8b29
+    checksum: matches SHA256SUMS.txt
+    PTB-XL database version: 1.0.3 (folder name; ptbxl_database.csv, scp_statements.csv)
+    Feature dataset version: 1.0.1 (folder name; 12sl_features.csv)
+
+SEX CODING: 0 = male, 1 = female (Wagner et al. 2020, Table 2, General Metadata, p. 6).
+
+RULES APPLIED (in order)
+0. Start: all records in ptbxl_database.csv
+   ECGs:     21799 -> 21799 (removed 0)
+   Patients: 18869 -> 18869 (removed 0)
+1. Run 1: exclude records with no diagnostic superclass (ages and pacemaker ECGs kept)
+   ECGs:     21799 -> 21388 (removed 411)
+   Patients: 18869 -> 18617 (removed 252)
+   Detail: records with >=1 superclass: 21388; with none: 411
+2. Run 2: recode age 300 to 90 (age_recoded = 1 for these)
+   ECGs:     21388 -> 21388 (removed 0)
+   Patients: 18617 -> 18617 (removed 0)
+   Detail: recoded: 285
+3. Run 2: exclude pacemaker ECGs (non-empty pacemaker field)
+   ECGs:     21388 -> 21374 (removed 14)
+   Patients: 18617 -> 18605 (removed 12)
+   Detail: excluded: 14
+4. Run 2: exclude ECGs with age < 18
+   ECGs:     21374 -> 21241 (removed 133)
+   Patients: 18605 -> 18488 (removed 117)
+   Detail: excluded: 133
+5. Run 2: join 12sl_features.csv on ecg_id (no ECG removed)
+   ECGs:     21241 -> 21241 (removed 0)
+   Patients: 18488 -> 18488 (removed 0)
+   Detail: 12SL rows in file: 21799; rows matched to Run 2 cohort: 21241; Run 2 ecg_id missing from 12SL: 0
+6. Run 2: drop 6 12SL columns (no ECG removed)
+   ECGs:     21241 -> 21241 (removed 0)
+   Patients: 18488 -> 18488 (removed 0)
+   Detail: P_Dur_Global, P_Off_Global, P_On_Global, PR_Int_Global, P_AxisFront_Global, HR_Atrial_Global
+7. Run 2: exclude ECGs with empty R_AxisFrontal_Global or T_AxisFront_Global
+   ECGs:     21241 -> 21236 (removed 5)
+   Patients: 18488 -> 18483 (removed 5)
+   Detail: excluded: 5
+8. Run 2: check no missing values in 12SL feature columns (no ECG removed)
+   ECGs:     21236 -> 21236 (removed 0)
+   Patients: 18483 -> 18483 (removed 0)
+   Detail: passed
+9. Run 2: check 12SL feature column count = 776 (no ECG removed)
+   ECGs:     21236 -> 21236 (removed 0)
+   Patients: 18483 -> 18483 (removed 0)
+   Detail: feature columns: 776
+
+COLUMNS
+ecg_id: ECG record identifier (PTB-XL).
+patient_id: Patient identifier (PTB-XL).
+strat_fold: Stratified cross-validation fold, 1 to 10 (PTB-XL).
+sex: Sex: 0 = male, 1 = female (Wagner et al. 2020, Table 2, General Metadata, p. 6).
+age: Age in years as in ptbxl_database.csv (Run 1: raw; Run 2: after recode).
+filename_lr: Path stem of the 100 Hz record (PTB-XL).
+NORM: 1 if any diagnostic statement maps to superclass NORM (Wagner et al. 2020 Fig 7), else 0.
+MI: 1 if any diagnostic statement maps to superclass MI, else 0.
+STTC: 1 if any diagnostic statement maps to superclass STTC, else 0.
+CD: 1 if any diagnostic statement maps to superclass CD, else 0.
+HYP: 1 if any diagnostic statement maps to superclass HYP, else 0.
+
+FINAL COUNTS
+ECGs: 21388
+Patients: 18617
+
+ECGs PER FOLD
+strat_fold  ECGs
+----------  ----
+1           2139
+2           2138
+3           2150
+4           2130
+5           2135
+6           2129
+7           2134
+8           2129
+9           2146
+10          2158
+
+SUPERCLASS PREVALENCE (of final ECGs)
+superclass  ECGs  percent
+----------  ----  -------
+NORM        9514  44.48  
+MI          5469  25.57  
+STTC        5235  24.48  
+CD          4898  22.90  
+HYP         2649  12.39  
+

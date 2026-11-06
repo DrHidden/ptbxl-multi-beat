@@ -1,0 +1,204 @@
+Run 2 (main analysis, all four models)
+Output file: data/cleaned/run2.csv
+Date run: 2026-11-06 17:47:15
+Script: scripts/01_prepare_data.py (pandas 3.0.5, numpy 2.5.2)
+
+INPUT FILES AND VERSIONS
+- ptbxl_database.csv
+    path: C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\raw\ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3\ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3\ptbxl_database.csv
+    size: 6594879 bytes
+    sha256: 7600de9c1b27d181d850b3c6038a35d7c3ddb6bb33b702e3a20252a6859d216b
+    checksum: matches SHA256SUMS.txt
+- scp_statements.csv
+    path: C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\raw\ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3\ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3\scp_statements.csv
+    size: 9720 bytes
+    sha256: ad05b0b1fcae83bb1230755ad9cfc7c96f303feddc08a4a9ad5bdc9ca63bac8f
+    checksum: matches SHA256SUMS.txt
+- 12sl_features.csv
+    path: C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\raw\ptb-xl-a-comprehensive-electrocardiographic-feature-dataset-1.0.1\ptb-xl-a-comprehensive-electrocardiographic-feature-dataset-1.0.1\features\12sl_features.csv
+    size: 93203750 bytes
+    sha256: cd805ec672c305d0d5079bb87c83d629b91cf3534ce18d3717a960998d5e8b29
+    checksum: matches SHA256SUMS.txt
+    PTB-XL database version: 1.0.3 (folder name; ptbxl_database.csv, scp_statements.csv)
+    Feature dataset version: 1.0.1 (folder name; 12sl_features.csv)
+
+SEX CODING: 0 = male, 1 = female (Wagner et al. 2020, Table 2, General Metadata, p. 6).
+
+RULES APPLIED (in order)
+0. Start: all records in ptbxl_database.csv
+   ECGs:     21799 -> 21799 (removed 0)
+   Patients: 18869 -> 18869 (removed 0)
+1. Run 1: exclude records with no diagnostic superclass (ages and pacemaker ECGs kept)
+   ECGs:     21799 -> 21388 (removed 411)
+   Patients: 18869 -> 18617 (removed 252)
+   Detail: records with >=1 superclass: 21388; with none: 411
+2. Run 2: recode age 300 to 90 (age_recoded = 1 for these)
+   ECGs:     21388 -> 21388 (removed 0)
+   Patients: 18617 -> 18617 (removed 0)
+   Detail: recoded: 285
+3. Run 2: exclude pacemaker ECGs (non-empty pacemaker field)
+   ECGs:     21388 -> 21374 (removed 14)
+   Patients: 18617 -> 18605 (removed 12)
+   Detail: excluded: 14
+4. Run 2: exclude ECGs with age < 18
+   ECGs:     21374 -> 21241 (removed 133)
+   Patients: 18605 -> 18488 (removed 117)
+   Detail: excluded: 133
+5. Run 2: join 12sl_features.csv on ecg_id (no ECG removed)
+   ECGs:     21241 -> 21241 (removed 0)
+   Patients: 18488 -> 18488 (removed 0)
+   Detail: 12SL rows in file: 21799; rows matched to Run 2 cohort: 21241; Run 2 ecg_id missing from 12SL: 0
+6. Run 2: drop 6 12SL columns (no ECG removed)
+   ECGs:     21241 -> 21241 (removed 0)
+   Patients: 18488 -> 18488 (removed 0)
+   Detail: P_Dur_Global, P_Off_Global, P_On_Global, PR_Int_Global, P_AxisFront_Global, HR_Atrial_Global
+7. Run 2: exclude ECGs with empty R_AxisFrontal_Global or T_AxisFront_Global
+   ECGs:     21241 -> 21236 (removed 5)
+   Patients: 18488 -> 18483 (removed 5)
+   Detail: excluded: 5
+8. Run 2: check no missing values in 12SL feature columns (no ECG removed)
+   ECGs:     21236 -> 21236 (removed 0)
+   Patients: 18483 -> 18483 (removed 0)
+   Detail: passed
+9. Run 2: check 12SL feature column count = 776 (no ECG removed)
+   ECGs:     21236 -> 21236 (removed 0)
+   Patients: 18483 -> 18483 (removed 0)
+   Detail: feature columns: 776
+
+NOTES ON AGE
+Non-integer ages found after recode (rounded to integers for output): 0
+Age band thresholds applied to integer age: <= 39 -> 18 to 39; <= 60 -> 40 to 60; <= 75 -> 61 to 75; > 75 -> over 75.
+
+COLUMNS
+ecg_id: ECG record identifier (PTB-XL).
+patient_id: Patient identifier (PTB-XL).
+strat_fold: Stratified cross-validation fold, 1 to 10 (PTB-XL).
+sex: Sex: 0 = male, 1 = female (Wagner et al. 2020, Table 2, General Metadata, p. 6).
+age: Age in years as in ptbxl_database.csv (Run 1: raw; Run 2: after recode).
+age_recoded: Run 2 only: 1 if the original age was 300 and was recoded to 90, else 0.
+age_band: Run 2 only: 18 to 39, 40 to 60 (60 included), 61 to 75, over 75.
+noise_flag: Run 2 only: 1 if any of static_noise, burst_noise, baseline_drift, electrodes_problems is non-empty, else 0.
+filename_lr: Path stem of the 100 Hz record (PTB-XL).
+NORM: 1 if any diagnostic statement maps to superclass NORM (Wagner et al. 2020 Fig 7), else 0.
+MI: 1 if any diagnostic statement maps to superclass MI, else 0.
+STTC: 1 if any diagnostic statement maps to superclass STTC, else 0.
+CD: 1 if any diagnostic statement maps to superclass CD, else 0.
+HYP: 1 if any diagnostic statement maps to superclass HYP, else 0.
+P_Area_I ... P_Term_V1 (776 columns): 12SL features from features/12sl_features.csv (feature dataset 1.0.1), excluding ecg_id and the 6 dropped columns. Used as-is; not scaled or imputed.
+
+FINAL COUNTS
+ECGs: 21236
+Patients: 18483
+
+ECGs PER FOLD
+strat_fold  ECGs
+----------  ----
+1           2128
+2           2122
+3           2136
+4           2117
+5           2120
+6           2104
+7           2116
+8           2115
+9           2135
+10          2143
+
+SUPERCLASS PREVALENCE (of final ECGs)
+superclass  ECGs  percent
+----------  ----  -------
+NORM        9402  44.27  
+MI          5459  25.71  
+STTC        5219  24.58  
+CD          4869  22.93  
+HYP         2640  12.43  
+
+ECG COUNTS BY SEX (0 = male, 1 = female)
+sex  ECGs   percent
+---  -----  -------
+0    11037  51.97  
+1    10199  48.03  
+
+ECG COUNTS BY AGE BAND
+age_band  ECGs  percent
+--------  ----  -------
+18 to 39  2695  12.69  
+40 to 60  7303  34.39  
+61 to 75  7239  34.09  
+over 75   3999  18.83  
+
+NOISE_FLAG RATE (descriptive only; no ECG excluded for noise)
+Overall noise_flag = 1: 4881 of 21236 (22.98%)
+
+noise_flag BY SEX
+sex  flagged  ECGs   percent
+---  -------  -----  -------
+0    2591     11037  23.48  
+1    2290     10199  22.45  
+
+noise_flag BY AGE BAND
+age_band  flagged  ECGs  percent
+--------  -------  ----  -------
+18 to 39  680      2695  25.23  
+40 to 60  1723     7303  23.59  
+61 to 75  1566     7239  21.63  
+over 75   912      3999  22.81  
+
+EACH NOISE FIELD: non-empty count and rate (overall, by sex, by age band)
+
+static_noise: overall 3191 of 21236 (15.03%)
+  by sex:
+sex  non-empty  ECGs   percent
+---  ---------  -----  -------
+0    1748       11037  15.84  
+1    1443       10199  14.15  
+  by age band:
+age_band  non-empty  ECGs  percent
+--------  ---------  ----  -------
+18 to 39  366        2695  13.58  
+40 to 60  1169       7303  16.01  
+61 to 75  1095       7239  15.13  
+over 75   561        3999  14.03  
+
+burst_noise: overall 574 of 21236 (2.70%)
+  by sex:
+sex  non-empty  ECGs   percent
+---  ---------  -----  -------
+0    353        11037  3.20   
+1    221        10199  2.17   
+  by age band:
+age_band  non-empty  ECGs  percent
+--------  ---------  ----  -------
+18 to 39  79         2695  2.93   
+40 to 60  228        7303  3.12   
+61 to 75  191        7239  2.64   
+over 75   76         3999  1.90   
+
+baseline_drift: overall 1566 of 21236 (7.37%)
+  by sex:
+sex  non-empty  ECGs   percent
+---  ---------  -----  -------
+0    718        11037  6.51   
+1    848        10199  8.31   
+  by age band:
+age_band  non-empty  ECGs  percent
+--------  ---------  ----  -------
+18 to 39  325        2695  12.06  
+40 to 60  499        7303  6.83   
+61 to 75  383        7239  5.29   
+over 75   359        3999  8.98   
+
+electrodes_problems: overall 28 of 21236 (0.13%)
+  by sex:
+sex  non-empty  ECGs   percent
+---  ---------  -----  -------
+0    13         11037  0.12   
+1    15         10199  0.15   
+  by age band:
+age_band  non-empty  ECGs  percent
+--------  ---------  ----  -------
+18 to 39  4          2695  0.15   
+40 to 60  5          7303  0.07   
+61 to 75  9          7239  0.12   
+over 75   10         3999  0.25   
+

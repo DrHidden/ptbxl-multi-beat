@@ -1,6 +1,6 @@
 #Data
-data/raw
-data/cleaned/
+data/raw/
+data/cleaned/*.csv
 *.csv
 
 #Models
@@ -12,5 +12,9 @@ __pycache__/
 venv/
 env/
 
+
+# Archived exploration and Du 2026 verification (not project code)
+archive/
+doc/
 
 
