@@ -49,8 +49,8 @@ TEST_FOLD = 10                   # fold 10 held out for final results
 RUN1_EXCLUDE_NO_SUPERCLASS = True
 
 # Run 2 (main analysis): Run 1 exclusions, plus the rules below, applied in this order.
-RUN2_EXCLUDE_PACEMAKER = True    # pacemaker ECGs: their rhythm and atrial measures are not comparable
-MIN_AGE = 18                     # exclude age < 18: the model population is adults
+RUN2_EXCLUDE_PACEMAKER = True    # paced rhythms make QRS and ST morphology uninterpretable
+MIN_AGE = 18                     # pediatric ECGs differ from adults' (Mayourian et al., Circulation 2024)
 AXIS_COLUMNS = ["R_AxisFrontal_Global", "T_AxisFront_Global"]  # kept as features
 # Run 2 also excludes ECGs with an empty value in either AXIS_COLUMNS column:
 # an empty axis value cannot be used as a model input.
@@ -149,3 +149,67 @@ BOOTSTRAP_ITERATIONS = 10000  # resamples for confidence intervals
 # ---------------------------------------------------------------- 8. Noise fields
 # Descriptive only: an ECG is never excluded for noise.
 NOISE_FIELDS = ["static_noise", "burst_noise", "baseline_drift", "electrodes_problems"]
+
+# ---------------------------------------------------------------- 9. CNN (Run 1 sanity check)
+# fcn_wang replication (Strodthoff et al. 2021). Values come from the authors' code
+# (github.com/helme/ecg_ptbxl_benchmarking) unless labelled otherwise. Source file and line are given.
+
+# Input signal
+CNN_LEADS = 12                      # 12-lead records (Strodthoff et al. 2021, p. 1520)
+CNN_SAMPLING_RATE_HZ = 100          # 100 Hz records, the filename_lr (*_lr) files (Strodthoff et al. 2021, p. 1520)
+WINDOW_SAMPLES = 250                # 2.5 s at 100 Hz (Strodthoff et al. 2021, p. 1521)
+WINDOW_STRIDE = 125                 # half a window, for validation and test windows (authors' code, chunkify_valid=True)
+
+# Normalisation
+# One mean and one SD over all values of all training-fold signals, flattened (authors' code, utils.py l.316).
+SCALER_FIT_FOLDS = TRAIN_FOLDS
+
+# Architecture: fcn_wang
+CONV_FILTERS = (128, 256, 128)      # 3 Conv1d layers (authors' code, basic_conv1d.py l.155)
+CONV_KERNELS = (8, 5, 3)            # kernel sizes (authors' code, basic_conv1d.py l.155)
+CONV_STRIDE = 1                     # stride 1 (authors' code, basic_conv1d.py l.13, _conv1d)
+CONV_BIAS = False                   # no bias (authors' code, basic_conv1d.py l.13, _conv1d)
+# Padding is (kernel - 1) // 2 for each layer (authors' code, basic_conv1d.py l.13, _conv1d).
+# Each conv layer is followed by BatchNorm1d then ReLU (authors' code, basic_conv1d.py l.155).
+# Weight initialisation: PyTorch defaults. The authors re-initialise with Kaiming-normal weights and
+# zero biases (basic_conv1d.py l.73, weight_init); not replicated. Run 1 passed with PyTorch defaults.
+
+# Head: concat pooling, then one hidden layer of 128 units
+HEAD_POOLING = "concat"             # adaptive average and max pooling, concatenated, 256 features (authors' code, create_head1d l.88)
+HEAD_HIDDEN = 128                   # hidden units, lin_ftrs_head [128] (authors' code, create_head1d l.88)
+HEAD_DROPOUTS = (0.25, 0.5)         # dropout before the hidden and output layers, from ps_head 0.5 (authors' code, create_head1d l.88)
+
+# Training
+CHUNKIFY_TRAIN = False              # one random crop per record per epoch (authors' code, fastai_model.py l.160)
+BATCH_SIZE = 128                    # (authors' code, fastai_model.py l.160)
+EPOCHS = 50                         # (authors' code, fastai_model.py l.160)
+LOSS = "binary_cross_entropy_with_logits"   # fastai_model.py l.160 (defaults)
+OPTIMIZER = "AdamW"                 # Strodthoff et al. 2021, p.1521
+WEIGHT_DECAY = 0.01                 # fastai_model.py l.160 (defaults)
+MAX_LR = 0.01                       # one-cycle maximum learning rate; fastai_model.py l.160 (defaults)
+
+# One-cycle details: fastai v1 defaults, NOT in the authors' code
+ONECYCLE_PCT_START = 0.3            # fastai v1 default, not in the authors' code
+ONECYCLE_DIV_FACTOR = 25            # fastai v1 default, not in the authors' code (initial LR = max / 25)
+ONECYCLE_FINAL_DIV_FACTOR = 1e4     # fastai v1 default, not in the authors' code (final LR = max / (25 * 1e4))
+ONECYCLE_ANNEAL = "cos"             # fastai v1 default, not in the authors' code
+ONECYCLE_MOMENTUM = (0.95, 0.85)    # fastai v1 default, not in the authors' code (beta1 cycled 0.95 to 0.85)
+ONECYCLE_BETA2 = 0.99               # fastai v1 default, not in the authors' code
+
+# Evaluation
+# No early stopping: the model after epoch EPOCHS is kept (authors' code, fastai_model.py l.160).
+# Fold 9 is used only to log validation loss and macro AUROC each epoch.
+TEST_AGGREGATION = "max"            # element-wise maximum of sigmoid outputs across a record's windows (authors' code, fastai_model.py l.175, l.180, l.300)
+METRIC_MACRO_AUROC = "mean of the 5 class-wise AUROCs, sklearn roc_auc_score per class"
+
+# Acceptance check: Strodthoff et al. 2021, Table I, p.1523 (verified)
+TARGET_AUROC = 0.925
+ACCEPTANCE_TOLERANCE = 0.01
+
+# Outputs for Run 1
+CNN_OUTPUT_DIR = ROOT / "results" / "run1_fcn_wang"
+SMOKE_TEST_LOG = CNN_OUTPUT_DIR / "smoke_test_1epoch.txt"
+TRAINING_LOG_CSV = CNN_OUTPUT_DIR / "training_log.csv"          # one row per epoch (full run)
+MODEL_FINAL_PT = CNN_OUTPUT_DIR / "model_final.pt"              # weights after epoch EPOCHS (no selection)
+FOLD10_PREDICTIONS_CSV = CNN_OUTPUT_DIR / "fold10_predictions.csv"  # written once, after the single fold 10 evaluation
+RUN1_RESULTS_TXT = CNN_OUTPUT_DIR / "run1_results.txt"          # final report of the full run

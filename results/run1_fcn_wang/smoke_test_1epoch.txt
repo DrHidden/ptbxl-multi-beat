@@ -1,0 +1,63 @@
+Run 1 CNN (fcn_wang) training: smoke test
+Date run: 2026-11-06 18:43:04
+Epochs run in this execution: 1 (schedule built for 50 epochs)
+torch 2.15.0+cpu; CUDA available: False (CPU build used)
+Settings used (scripts/config.py, section 9 and seed):
+  CNN_LEADS = 12
+  CNN_SAMPLING_RATE_HZ = 100
+  WINDOW_SAMPLES = 250
+  WINDOW_STRIDE = 125
+  CONV_FILTERS = (128, 256, 128)
+  CONV_KERNELS = (8, 5, 3)
+  CONV_STRIDE = 1
+  CONV_BIAS = False
+  HEAD_POOLING = concat
+  HEAD_HIDDEN = 128
+  HEAD_DROPOUTS = (0.25, 0.5)
+  CHUNKIFY_TRAIN = False
+  BATCH_SIZE = 128
+  EPOCHS = 50
+  LOSS = binary_cross_entropy_with_logits
+  OPTIMIZER = AdamW
+  WEIGHT_DECAY = 0.01
+  MAX_LR = 0.01
+  ONECYCLE_PCT_START = 0.3
+  ONECYCLE_DIV_FACTOR = 25
+  ONECYCLE_FINAL_DIV_FACTOR = 10000.0
+  ONECYCLE_ANNEAL = cos
+  ONECYCLE_MOMENTUM = (0.95, 0.85)
+  ONECYCLE_BETA2 = 0.99
+  TEST_AGGREGATION = max
+  SEED = 50
+  TRAIN_FOLDS = [1, 2, 3, 4, 5, 6, 7, 8]
+  VALIDATION_FOLD = 9
+
+Records: train folds [1, 2, 3, 4, 5, 6, 7, 8] = 17084; validation fold 9 = 2146
+Fold 10 (test) not loaded.
+Loading training signals...
+    train: read 2000 of 17084 records
+    train: read 4000 of 17084 records
+    train: read 6000 of 17084 records
+    train: read 8000 of 17084 records
+    train: read 10000 of 17084 records
+    train: read 12000 of 17084 records
+    train: read 14000 of 17084 records
+    train: read 16000 of 17084 records
+Loading validation signals...
+    validation: read 2000 of 2146 records
+Loaded in 194.1 s; samples per record = 1000; shape train (17084, 12, 1000), val (2146, 12, 1000)
+Scaler (training folds only): mean = -0.000825, SD = 0.232223
+Model parameters: 309765
+Batches per epoch: 134; total scheduled steps: 6700
+
+epoch | train loss | fold 9 loss | fold 9 macro AUROC | train time (s) | eval time (s)
+    1 |    0.56423 |     0.45619 |            0.88727 |           50.6 |          16.3
+      per-class fold 9 AUROC (NORM, MI, STTC, CD, HYP): [0.91551, 0.87371, 0.90591, 0.86495, 0.87626]
+
+Mean time per epoch (train + fold 9 eval): 66.9 s
+Estimated time for 50 epochs: 55.8 min (extrapolated from 1 epoch(s); not measured over 50)
+Data loading time (not per epoch): 194.1 s
+
+Notes: this run trains for the number of epochs given, with the 50-epoch one-cycle schedule.
+Fold 10 was not loaded. The acceptance check (fold 10 macro AUROC within 0.01 of 0.925)
+is not evaluated by this run. Results from a short run are not comparable with the full run.

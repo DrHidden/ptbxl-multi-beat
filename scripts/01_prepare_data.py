@@ -338,14 +338,14 @@ def main(out_dir):
     record(f"Run 2: recode age {cfg.AGE_300_CODE} to {cfg.AGE_300_RECODE} "
            f"(age_recoded = 1 for these)", before, counts(c), detail=f"recoded: {n_recoded}")
 
-    # Exclude pacemaker ECGs (any non-empty pacemaker value).
+    # Exclude pacemaker ECGs (any non-empty pacemaker value): paced rhythms make QRS and ST morphology uninterpretable.
     before = counts(c)
     pace = ~is_blank(c[cfg.PACEMAKER_COLUMN])
     c = c[~pace].copy()
     record("Run 2: exclude pacemaker ECGs (non-empty pacemaker field)", before, counts(c),
            detail=f"excluded: {int(pace.sum())}")
 
-    # Exclude under-18s (adult model population).
+    # Exclude under-18s: pediatric ECGs differ from adults' (Mayourian et al., Circulation 2024).
     before = counts(c)
     young = c[cfg.AGE_COLUMN] < cfg.MIN_AGE
     c = c[~young].copy()
@@ -378,7 +378,7 @@ def main(out_dir):
     if len(feature_cols) != cfg.N_FEATURES or any(f not in c.columns for f in feature_cols):
         fail(f"Feature columns missing from the merged table or not {cfg.N_FEATURES} ({len(feature_cols)})")
 
-    # Exclude ECGs with an empty axis value (config.AXIS_COLUMNS).
+    # Exclude ECGs with an empty axis value (config.AXIS_COLUMNS): an empty axis value cannot be used as a model input.
     before = counts(c)
     axis_empty = c[cfg.AXIS_COLUMNS].isna().any(axis=1)
     c = c[~axis_empty].copy()
