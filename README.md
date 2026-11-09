@@ -1,4 +1,4 @@
-# PTB-XL EXSU 500 Project
+# PTB-XL EXSU 500 Project - Group 10
 
 ## Project Overview
 This project benchmarks machine learning approaches for 12-lead ECG classification using the datasets below. We will compare four models across five diagnostic superclasses and evaluate whether classification performance is equitable across sex and age groups.
