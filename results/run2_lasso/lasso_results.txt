@@ -1,0 +1,107 @@
+SUMMARY
+What ran: --validation-only, 2026-11-08 15:48:32; saga with warm starts along 30 C values, 8-fold CV over strat_fold [1, 2, 3, 4, 5, 6, 7, 8], 5 classes; fold 10 not loaded.
+Timing, tuning (wall, parallel): 22436.3 s (6.23 h)
+Timing, refits (wall, parallel): 1332.3 s (0.37 h)
+Timing, total: 23771.1 s (6.60 h)
+Best C per class: NORM 0.07880462815669913 (grid 15); MI 0.07880462815669913 (grid 15); STTC 0.04893900918477494 (grid 14); CD 0.07880462815669913 (grid 15); HYP 0.03039195382313198 (grid 13)
+Non-zero features per class (of 776): NORM 269; MI 323; STTC 279; CD 335; HYP 247
+Fold 9 AUROC: NORM 0.9258219292538196; MI 0.9116866842430753; STTC 0.9086513077256699; CD 0.9090667641746942; HYP 0.8901467151023627; macro 0.9090746800999243
+Fold 9 AUPRC: NORM 0.8905931544862964; MI 0.7873391005291294; STTC 0.7302505578130329; CD 0.829655955793889; HYP 0.6026215733636328; macro 0.7680920683971961
+Stop: none; run completed.
+
+Run 2, Model 1: LASSO logistic regression
+Mode: validation-only (fold 10 not loaded)
+Date run: 2026-11-08 15:48:32
+Script: scripts/04_run2_lasso.py (Python 3.13.14, scikit-learn 1.9.1, pandas 3.0.5, numpy 2.5.2, joblib 1.6.0)
+
+SETTINGS
+Model             : L1-penalised logistic regression, one per superclass (binary relevance), outcomes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Inputs            : config.FEATURES, 776 12SL columns (age and sex not inputs)
+Penalty           : config.LASSO_PENALTY = 'l1' -> l1_ratio = 1 (scikit-learn 1.9.1: 'penalty' deprecated since 1.8)
+C grid            : 30 log-spaced values, 0.0001 to 100.0
+Tuning            : 8-fold CV over strat_fold [1, 2, 3, 4, 5, 6, 7, 8], each held out once; metric roc_auc; best = highest mean AUROC, ties -> smallest C
+Solver / max_iter / tol : saga / 10000 / 0.0001 (implementation choices)
+Warm start        : True (implementation choice): per split, C fitted in increasing order, each from the previous solution; final models along the same path up to the best C
+Class weight      : balanced
+Standardise       : True (StandardScaler inside the pipeline, refit on the training part of every split)
+Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties -> highest threshold; positive if prob >= threshold)
+Seed              : 50 (random_state of every fit)
+Parallel jobs     : 5
+Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv
+
+COUNTS PER FOLD (ECGs and positives per superclass)
+ strat_fold  ECGs  NORM  MI  STTC  CD  HYP
+          1  2128   931 549   524 479  263
+          2  2122   955 538   523 480  263
+          3  2136   979 528   513 486  264
+          4  2117   917 550   524 494  260
+          5  2120   928 561   530 492  265
+          6  2104   911 561   525 491  269
+          7  2116   954 549   519 477  264
+          8  2115   925 535   513 488  265
+          9  2135   947 539   528 493  266
+
+Training rows (folds [1, 2, 3, 4, 5, 6, 7, 8]): 16958
+Validation rows (fold 9): 2135
+Test rows (fold 10): not loaded (validation-only)
+Patient separation checked over folds [np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7), np.int64(8), np.int64(9)]: no patient_id in two folds
+
+TIMINGS (seconds)
+  tuning (wall, parallel): 22436.3
+  refits (wall, parallel): 1332.3
+  total: 23771.1
+  summed CV fit time (serial equivalent): 106294.5
+  CV fits: 1200, all converged; largest n_iter: 3640
+
+BEST C PER SUPERCLASS
+superclass              best_C  C_index         AUROC_mean             AUROC_sd  n_C_tied  n_nonzero_final  final_n_iter
+      NORM 0.07880462815669913       15 0.9432440460646025 0.004526604010513007         1              269          1420
+        MI 0.07880462815669913       15 0.9175262563733283 0.008616282980032077         1              323          1265
+      STTC 0.04893900918477494       14 0.9161561301725163 0.008002536153435175         1              279           510
+        CD 0.07880462815669913       15 0.9263330999261772 0.006947683512286847         1              335           729
+       HYP 0.03039195382313198       13 0.9046217901892162 0.005599763784907003         1              247          2804
+
+FEATURE STABILITY SUMMARY (of 8 CV fits at the best C)
+  non-zero in all 8 fits: NORM 121, MI 167, STTC 127, CD 143, HYP 96
+  non-zero in >= 1 fit : NORM 411, MI 530, STTC 441, CD 506, HYP 383
+
+THRESHOLDS (Youden, fold 9)
+superclass           threshold           youden_J        sensitivity        specificity  n_thresholds_tied
+      NORM  0.5285299445860254 0.7149717875694644  0.914466737064414 0.8005050505050505                  1
+        MI  0.4525173169704639  0.673347329362367 0.8256029684601113 0.8477443609022557                  1
+      STTC 0.43388544269915685 0.6846643944108163 0.8806818181818182 0.8039825762289982                  1
+        CD  0.4608036680306175 0.7005087053091639 0.8235294117647058  0.876979293544458                  1
+       HYP  0.4241223693505464 0.6553039903128608 0.8233082706766918  0.831995719636169                  1
+
+METRICS, FOLD 9 (validation)
+superclass    n  positives              AUROC              AUPRC           threshold        sensitivity        specificity   TP   FP   TN   FN
+      NORM 2135        947 0.9258219292538196 0.8905931544862964  0.5285299445860254  0.914466737064414 0.8005050505050505  866  237  951   81
+        MI 2135        539 0.9116866842430753 0.7873391005291294  0.4525173169704639 0.8256029684601113 0.8477443609022557  445  243 1353   94
+      STTC 2135        528 0.9086513077256699 0.7302505578130329 0.43388544269915685 0.8806818181818182 0.8039825762289982  465  315 1292   63
+        CD 2135        493 0.9090667641746942  0.829655955793889  0.4608036680306175 0.8235294117647058  0.876979293544458  406  202 1440   87
+       HYP 2135        266 0.8901467151023627 0.6026215733636328  0.4241223693505464 0.8233082706766918  0.831995719636169  219  314 1555   47
+     macro 2135            0.9090746800999243 0.7680920683971961                                                                              
+
+FOLD 10: not loaded, not scored (validation-only run).
+
+================================================================================
+Run 2, Model 1: LASSO logistic regression
+Mode: full (fold 10 evaluated once; tuning not repeated)
+Date run: 2026-11-08 22:25:06
+Script: scripts/04_run2_lasso.py (Python 3.13.14, scikit-learn 1.9.1, pandas 3.0.5, numpy 2.5.2, joblib 1.6.0)
+Best C read from best_c.csv; refit on folds [1, 2, 3, 4, 5, 6, 7, 8]; fold 9 probabilities and thresholds checked identical to the validation-only files.
+Test rows (fold 10): 2143
+Patients shared between test fold and other folds: 0
+Curves written: 10 PNG files
+Full-run time: 1379.9 s
+
+METRICS, FOLD 10 (test, evaluated once, at fold 9 thresholds)
+superclass    n  positives              AUROC              AUPRC           threshold        sensitivity        specificity   TP   FP   TN   FN
+      NORM 2143        955 0.9307904525182011 0.8930397204291433  0.5285299445860254 0.9287958115183246 0.7845117845117845  887  256  932   68
+        MI 2143        549 0.9133636382335396 0.8038779474679529  0.4525173169704639 0.8123861566484517 0.8488080301129235  446  241 1353  103
+      STTC 2143        520 0.9147933551353145 0.7433823358623247 0.43388544269915685               0.85 0.8280961182994455  442  279 1344   78
+        CD 2143        489 0.9082079015239749 0.8359212917869507  0.4608036680306175 0.7934560327198364 0.8766626360338573  388  204 1450  101
+       HYP 2143        261 0.8799557005061055 0.6030242996351644  0.4241223693505464 0.7854406130268199 0.8273113708820404  205  325 1557   56
+     macro 2143            0.9094222095834272 0.7758491190363073                                                                              

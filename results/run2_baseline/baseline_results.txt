@@ -1,0 +1,90 @@
+Run 2, Model 0: printout baseline
+Mode: full (fold 10 evaluated once)
+Date run: 2026-11-08 12:50:54
+Script: scripts/03_run2_baseline.py (Python 3.13.14, scikit-learn 1.9.1, pandas 3.0.5, numpy 2.5.2)
+
+SETTINGS
+Model             : logistic regression, one per superclass (binary relevance), outcomes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Inputs            : ['HR__Global', 'QRS_Dur_Global', 'QT_IntBazett_Global', 'R_AxisFrontal_Global'] (config.BASELINE_FEATURES)
+Penalty           : config.BASELINE_PENALTY = None -> C = inf (scikit-learn 1.9.1: 'penalty' deprecated since 1.8)
+Solver / max_iter : lbfgs / 1000
+Class weight      : balanced
+Standardise       : True (StandardScaler fitted on folds [1, 2, 3, 4, 5, 6, 7, 8] only)
+Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties -> highest threshold; positive if prob >= threshold)
+Seed              : 50
+Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv
+
+COUNTS PER FOLD (ECGs and positives per superclass)
+ strat_fold  ECGs  NORM  MI  STTC  CD  HYP
+          1  2128   931 549   524 479  263
+          2  2122   955 538   523 480  263
+          3  2136   979 528   513 486  264
+          4  2117   917 550   524 494  260
+          5  2120   928 561   530 492  265
+          6  2104   911 561   525 491  269
+          7  2116   954 549   519 477  264
+          8  2115   925 535   513 488  265
+          9  2135   947 539   528 493  266
+         10  2143   955 549   520 489  261
+
+Training rows (folds [1, 2, 3, 4, 5, 6, 7, 8]): 16958
+Validation rows (fold 9): 2135
+Test rows (fold 10): 2143
+Patients shared between training and validation folds: 0
+Patients shared between test fold and other folds: 0
+
+COEFFICIENTS (standardised; odds ratio per 1 SD)
+superclass                 term           coefficient  odds_ratio_per_1SD         train_mean           train_sd  n_iter
+      NORM            intercept  -0.21030104906659852                                                                 8
+      NORM           HR__Global   -0.5272394138241628  0.5902321093169276  73.95830876282581 16.653531349172884       8
+      NORM       QRS_Dur_Global   -0.9999582550960905 0.36789479858390894  96.86873452058026 18.144773320670662       8
+      NORM  QT_IntBazett_Global  -0.25371768585957527  0.7759108217255268  432.4807170656917 31.282470282188992       8
+      NORM R_AxisFrontal_Global    0.6676681531855722  1.9496856475298752 19.721075598537563  40.43781850207854       8
+        MI            intercept  -0.09007461756116683                                                                 8
+        MI           HR__Global    0.1728071414489077  1.1886368441977346  73.95830876282581 16.653531349172884       8
+        MI       QRS_Dur_Global    0.2373348115760354  1.2678655427806957  96.86873452058026 18.144773320670662       8
+        MI  QT_IntBazett_Global    0.0607470963673128  1.0626301371793914  432.4807170656917 31.282470282188992       8
+        MI R_AxisFrontal_Global    -0.512023917710085  0.5992814542340438 19.721075598537563  40.43781850207854       8
+      STTC            intercept  -0.04043206781298302                                                                 5
+      STTC           HR__Global   0.32394495808203666  1.3825712056542334  73.95830876282581 16.653531349172884       5
+      STTC       QRS_Dur_Global  -0.12925787979434403  0.8787473251443606  96.86873452058026 18.144773320670662       5
+      STTC  QT_IntBazett_Global   0.11777331753827266  1.1249890671702487  432.4807170656917 31.282470282188992       5
+      STTC R_AxisFrontal_Global  -0.08771465921906665   0.916022217930917 19.721075598537563  40.43781850207854       5
+        CD            intercept   -0.3388014549853085                                                                 7
+        CD           HR__Global    0.3745957174408914  1.4544033058546866  73.95830876282581 16.653531349172884       7
+        CD       QRS_Dur_Global    1.4323817998192603   4.188663879137635  96.86873452058026 18.144773320670662       7
+        CD  QT_IntBazett_Global  0.026071558452536364  1.0264143944712991  432.4807170656917 31.282470282188992       7
+        CD R_AxisFrontal_Global   -0.5576709379925692  0.5725409956515124 19.721075598537563  40.43781850207854       7
+       HYP            intercept  -0.07683491619823231                                                                 6
+       HYP           HR__Global   0.21718460205589926  1.2425734625827065  73.95830876282581 16.653531349172884       6
+       HYP       QRS_Dur_Global    0.3954772384436609  1.4850927651879757  96.86873452058026 18.144773320670662       6
+       HYP  QT_IntBazett_Global   0.08719429137728076    1.09110865212819  432.4807170656917 31.282470282188992       6
+       HYP R_AxisFrontal_Global -0.028084061127175704  0.9723066301745656 19.721075598537563  40.43781850207854       6
+
+THRESHOLDS (Youden, fold 9)
+superclass           threshold            youden_J        sensitivity        specificity  n_thresholds_tied
+      NORM  0.4721528471539304  0.4241748708485773 0.8046462513199577 0.6195286195286195                  1
+        MI 0.48388257396054474 0.33695439898447416 0.6771799628942486 0.6597744360902256                  1
+      STTC  0.4936803678224488  0.2001459052252456 0.5928030303030303 0.6073428749222153                  1
+        CD  0.4934144512168313  0.5022853443952238 0.6855983772819473 0.8166869671132765                  1
+       HYP 0.47419731812167465 0.21950944777674522 0.6090225563909775 0.6104868913857678                  1
+
+METRICS, FOLD 9 (validation)
+superclass    n  positives              AUROC               AUPRC           threshold        sensitivity        specificity   TP   FP   TN   FN
+      NORM 2135        947 0.7666181348863503  0.6562251527613812  0.4721528471539304 0.8046462513199577 0.6195286195286195  762  452  736  185
+        MI 2135        539 0.6915607664802079  0.4241291018065103 0.48388257396054474 0.6771799628942486 0.6597744360902256  365  543 1053  174
+      STTC 2135        528 0.6190482925081555  0.3426781183525599  0.4936803678224488 0.5928030303030303 0.6073428749222153  313  631  976  215
+        CD 2135        493 0.8198950965156527  0.6878937238504672  0.4934144512168313 0.6855983772819473 0.8166869671132765  338  301 1341  155
+       HYP 2135        266 0.6331237403299581  0.2019576437587684 0.47419731812167465 0.6090225563909775 0.6104868913857678  162  728 1141  104
+     macro 2135            0.7060492061440649 0.46257674810593735                                                                              
+
+METRICS, FOLD 10 (test, evaluated once, at fold 9 thresholds)
+superclass    n  positives              AUROC               AUPRC           threshold        sensitivity        specificity   TP   FP   TN   FN
+      NORM 2143        955 0.7610458864385565  0.6726344702381585  0.4721528471539304 0.7832460732984293 0.5959595959595959  748  480  708  207
+        MI 2143        549 0.6904077905990817 0.41014044707212993 0.48388257396054474 0.6593806921675774 0.6386449184441656  362  576 1018  187
+      STTC 2143        520 0.6081034646191763 0.34745022408776427  0.4936803678224488 0.5634615384615385 0.6050523721503389  293  641  982  227
+        CD 2143        489 0.8006283336177031  0.6788312644628903  0.4934144512168313 0.6584867075664622 0.8198307134220073  322  298 1356  167
+       HYP 2143        261 0.6303435246599158  0.1737087425728922 0.47419731812167465 0.5632183908045977 0.6259298618490967  147  704 1178  114
+     macro 2143            0.6981057999868867   0.456553029686767                                                                              

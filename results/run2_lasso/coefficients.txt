@@ -1,0 +1,28 @@
+coefficients.csv
+Written: 2026-11-08 22:24:43 by scripts/04_run2_lasso.py
+
+WHAT IT IS
+Final-model coefficients per superclass (refitted on folds [1, 2, 3, 4, 5, 6, 7, 8] at the best C): intercept and 776 standardised coefficients (per 1 SD of the feature in the training folds), odds ratio per 1 SD = exp(coefficient); nonzero = coefficient != 0.0. train_mean and train_sd are the pipeline scaler's mean and SD (ddof = 0). The intercept has no odds ratio per 1 SD (empty). Fitted with class_weight = balanced, so the intercept reflects the reweighted classes.
+
+ROWS AND COLUMNS
+Rows: 3885
+Columns: superclass, term, coefficient, odds_ratio_per_1SD, nonzero, train_mean, train_sd
+Rows per superclass: 777
+Non-zero coefficients: NORM 269, MI 323, STTC 279, CD 335, HYP 247
+
+SETTINGS
+Model             : L1-penalised logistic regression, one per superclass (binary relevance), outcomes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Inputs            : config.FEATURES, 776 12SL columns (age and sex not inputs)
+Penalty           : config.LASSO_PENALTY = 'l1' -> l1_ratio = 1 (scikit-learn 1.9.1: 'penalty' deprecated since 1.8)
+C grid            : 30 log-spaced values, 0.0001 to 100.0
+Tuning            : 8-fold CV over strat_fold [1, 2, 3, 4, 5, 6, 7, 8], each held out once; metric roc_auc; best = highest mean AUROC, ties -> smallest C
+Solver / max_iter / tol : saga / 10000 / 0.0001 (implementation choices)
+Warm start        : True (implementation choice): per split, C fitted in increasing order, each from the previous solution; final models along the same path up to the best C
+Class weight      : balanced
+Standardise       : True (StandardScaler inside the pipeline, refit on the training part of every split)
+Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties -> highest threshold; positive if prob >= threshold)
+Seed              : 50 (random_state of every fit)
+Parallel jobs     : 5
+Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv

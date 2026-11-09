@@ -1,0 +1,24 @@
+coefficients.csv
+Written: 2026-11-08 12:50:55 by scripts/03_run2_baseline.py
+
+WHAT IT IS
+Coefficients per superclass: intercept and the 4 standardised coefficients (per 1 SD of the feature in folds [1, 2, 3, 4, 5, 6, 7, 8]), odds ratio per 1 SD = exp(coefficient). train_mean and train_sd are the scaler's mean and SD (population SD, ddof = 0) on the training folds. The intercept has no odds ratio per 1 SD (empty). Fitted with class_weight = balanced, so the intercept reflects the reweighted classes. n_iter: lbfgs iterations to convergence.
+
+ROWS AND COLUMNS
+Rows: 25
+Columns: superclass, term, coefficient, odds_ratio_per_1SD, train_mean, train_sd, n_iter
+Superclasses: 5; rows per superclass: 5
+Training ECGs: 16958
+
+SETTINGS
+Model             : logistic regression, one per superclass (binary relevance), outcomes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Inputs            : ['HR__Global', 'QRS_Dur_Global', 'QT_IntBazett_Global', 'R_AxisFrontal_Global'] (config.BASELINE_FEATURES)
+Penalty           : config.BASELINE_PENALTY = None -> C = inf (scikit-learn 1.9.1: 'penalty' deprecated since 1.8)
+Solver / max_iter : lbfgs / 1000
+Class weight      : balanced
+Standardise       : True (StandardScaler fitted on folds [1, 2, 3, 4, 5, 6, 7, 8] only)
+Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties -> highest threshold; positive if prob >= threshold)
+Seed              : 50
+Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv

@@ -1,0 +1,27 @@
+thresholds.csv
+Written: 2026-11-08 12:50:55 by scripts/03_run2_baseline.py
+
+WHAT IT IS
+Youden threshold per superclass, set on fold 9: the predicted probability that maximises sensitivity + specificity - 1 on the fold 9 ROC curve (all distinct probabilities considered). If several tie, the highest is taken; n_thresholds_tied gives the number tied. A record is positive if prob >= threshold. sensitivity and specificity are on fold 9.
+
+ROWS AND COLUMNS
+Rows: 5
+Columns: superclass, threshold, youden_J, sensitivity, specificity, n_thresholds_tied
+Ties: NORM 1 threshold(s) at the maximum J
+Ties: MI 1 threshold(s) at the maximum J
+Ties: STTC 1 threshold(s) at the maximum J
+Ties: CD 1 threshold(s) at the maximum J
+Ties: HYP 1 threshold(s) at the maximum J
+
+SETTINGS
+Model             : logistic regression, one per superclass (binary relevance), outcomes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Inputs            : ['HR__Global', 'QRS_Dur_Global', 'QT_IntBazett_Global', 'R_AxisFrontal_Global'] (config.BASELINE_FEATURES)
+Penalty           : config.BASELINE_PENALTY = None -> C = inf (scikit-learn 1.9.1: 'penalty' deprecated since 1.8)
+Solver / max_iter : lbfgs / 1000
+Class weight      : balanced
+Standardise       : True (StandardScaler fitted on folds [1, 2, 3, 4, 5, 6, 7, 8] only)
+Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties -> highest threshold; positive if prob >= threshold)
+Seed              : 50
+Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv

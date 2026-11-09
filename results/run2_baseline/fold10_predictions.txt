@@ -1,0 +1,28 @@
+fold10_predictions.csv
+Written: 2026-11-08 12:50:55 by scripts/03_run2_baseline.py
+
+WHAT IT IS
+Fold 10 (test) predicted probabilities, evaluated once, one row per ECG: ecg_id, patient_id, sex (0 = male, 1 = female), age_band, the 5 true labels, prob_<superclass>.
+
+ROWS AND COLUMNS
+Rows: 2143
+Columns: ecg_id, patient_id, sex, age_band, NORM, MI, STTC, CD, HYP, prob_NORM, prob_MI, prob_STTC, prob_CD, prob_HYP
+ECGs: 2143
+Positives NORM: 955
+Positives MI: 549
+Positives STTC: 520
+Positives CD: 489
+Positives HYP: 261
+
+SETTINGS
+Model             : logistic regression, one per superclass (binary relevance), outcomes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Inputs            : ['HR__Global', 'QRS_Dur_Global', 'QT_IntBazett_Global', 'R_AxisFrontal_Global'] (config.BASELINE_FEATURES)
+Penalty           : config.BASELINE_PENALTY = None -> C = inf (scikit-learn 1.9.1: 'penalty' deprecated since 1.8)
+Solver / max_iter : lbfgs / 1000
+Class weight      : balanced
+Standardise       : True (StandardScaler fitted on folds [1, 2, 3, 4, 5, 6, 7, 8] only)
+Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties -> highest threshold; positive if prob >= threshold)
+Seed              : 50
+Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv

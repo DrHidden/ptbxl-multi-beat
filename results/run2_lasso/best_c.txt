@@ -1,0 +1,26 @@
+best_c.csv
+Written: 2026-11-08 22:24:43 by scripts/04_run2_lasso.py
+
+WHAT IT IS
+Best C per superclass: highest mean CV AUROC over the 8 splits; exact ties take the smallest C (n_C_tied = number of C values at the maximum). C_index is the 1-based position in the grid (1 to 30). n_nonzero_final: non-zero coefficients (of 776) in the final model refitted on folds [1, 2, 3, 4, 5, 6, 7, 8]; final_n_iter: its saga iterations.
+
+ROWS AND COLUMNS
+Rows: 5
+Columns: superclass, best_C, C_index, AUROC_mean, AUROC_sd, n_C_tied, n_nonzero_final, final_n_iter
+
+SETTINGS
+Model             : L1-penalised logistic regression, one per superclass (binary relevance), outcomes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Inputs            : config.FEATURES, 776 12SL columns (age and sex not inputs)
+Penalty           : config.LASSO_PENALTY = 'l1' -> l1_ratio = 1 (scikit-learn 1.9.1: 'penalty' deprecated since 1.8)
+C grid            : 30 log-spaced values, 0.0001 to 100.0
+Tuning            : 8-fold CV over strat_fold [1, 2, 3, 4, 5, 6, 7, 8], each held out once; metric roc_auc; best = highest mean AUROC, ties -> smallest C
+Solver / max_iter / tol : saga / 10000 / 0.0001 (implementation choices)
+Warm start        : True (implementation choice): per split, C fitted in increasing order, each from the previous solution; final models along the same path up to the best C
+Class weight      : balanced
+Standardise       : True (StandardScaler inside the pipeline, refit on the training part of every split)
+Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties -> highest threshold; positive if prob >= threshold)
+Seed              : 50 (random_state of every fit)
+Parallel jobs     : 5
+Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv

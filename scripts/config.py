@@ -213,3 +213,49 @@ TRAINING_LOG_CSV = CNN_OUTPUT_DIR / "training_log.csv"          # one row per ep
 MODEL_FINAL_PT = CNN_OUTPUT_DIR / "model_final.pt"              # weights after epoch EPOCHS (no selection)
 FOLD10_PREDICTIONS_CSV = CNN_OUTPUT_DIR / "fold10_predictions.csv"  # written once, after the single fold 10 evaluation
 RUN1_RESULTS_TXT = CNN_OUTPUT_DIR / "run1_results.txt"          # final report of the full run
+
+# ---------------------------------------------------------------- 10. Baseline (Run 2, Model 0)
+# Printout baseline: plain logistic regression on BASELINE_FEATURES, one model per outcome in
+# OUTCOMES (binary relevance). Source for each choice: working doc, Model 0 row given.
+BASELINE_CLASS_WEIGHT = "balanced"  # same as LASSO and XGBoost, for comparability (working doc, Model 0 row 9)
+BASELINE_STANDARDISE = True         # scaler fitted on TRAIN_FOLDS only; coefficients reported per 1 SD (Model 0 row 10)
+BASELINE_PENALTY = None             # plain, unpenalised logistic regression (Model 0 row 1)
+# BASELINE_PENALTY = None is translated in the script to C = numpy.inf, following the installed
+# scikit-learn version (1.9.1): since 1.8 the 'penalty' argument is deprecated and an unpenalised
+# fit is requested with C = inf.
+BASELINE_SOLVER = "lbfgs"           # scikit-learn default solver; supports an unpenalised fit
+BASELINE_MAX_ITER = 1000            # iteration cap high enough that the convergence check tests the model, not the cap
+THRESHOLD_RULE = "youden"           # set per superclass on VALIDATION_FOLD: maximise sensitivity + specificity - 1
+
+# Input and outputs for Run 2, Model 0
+RUN2_COHORT_CSV = OUTPUT_DIR / "run2.csv"                    # Run 2 cohort built by 01_prepare_data.py
+BASELINE_OUTPUT_DIR = ROOT / "results" / "run2_baseline"     # all baseline outputs
+
+# ---------------------------------------------------------------- 11. LASSO (Run 2, Model 1)
+# L1-penalised logistic regression on all FEATURES (776 12SL columns), one model per outcome in
+# OUTCOMES. Source for each choice: working doc, Model 1 table, row given. Age and sex are not
+# inputs (Model 1 row 18); the script checks that neither is in FEATURES.
+LASSO_PENALTY = "l1"                # L1 penalty, one model per superclass, each with its own tuned C (Model 1 rows 1, 12)
+# LASSO_PENALTY = "l1" is translated in the script to l1_ratio = 1, following the installed
+# scikit-learn version (1.9.1): since 1.8 the 'penalty' argument is deprecated (removed in 1.10)
+# and a pure L1 penalty is requested with l1_ratio = 1 and C.
+LASSO_CLASS_WEIGHT = "balanced"     # same as the baseline and XGBoost, for comparability (Model 1 row 13)
+LASSO_STANDARDISE = True            # StandardScaler inside the pipeline, refit within every CV split, training folds only (Model 1 row 7)
+LASSO_CV_FOLDS = TRAIN_FOLDS        # 8-fold CV, strat_fold 1 to 8 as the splits, each held out once; folds are patient-separated (Model 1 rows 8, 9)
+LASSO_TUNING_METRIC = "roc_auc"     # AUROC chooses C, as for the primary outcome measure (Model 1 row 9)
+LASSO_C_MIN = 1e-4                  # smallest C in the grid (Model 1 row 9)
+LASSO_C_MAX = 100.0                 # largest C in the grid (Model 1 row 9)
+LASSO_N_C = 30                      # 30 log-spaced C values, numpy.logspace(log10(min), log10(max), 30) (Model 1 row 9)
+# If the best C for any class is at either end of the grid, the script stops; the grid is not widened.
+# Ties in mean CV AUROC: the smallest C (stronger penalty, sparser model) is taken and the tie reported.
+
+# Implementation choices (not in the working doc)
+LASSO_SOLVER = "saga"               # implementation choice: supports L1 with an unpenalised intercept and class_weight
+LASSO_WARM_START = True             # implementation choice: standard pathwise LASSO fitting, each C started from the previous solution along the increasing C path (Friedman, Hastie and Tibshirani, J Stat Softw 2010)
+LASSO_MAX_ITER = 10000              # implementation choice: saga can converge slowly at large C; non-convergence stops the script
+LASSO_TOL = 1e-4                    # implementation choice: scikit-learn default stopping tolerance
+LASSO_N_JOBS = 5                    # implementation choice: parallel warm-start paths (one per class and split) on 6 cores; each path is seeded, so results do not depend on it
+# Seed: SEED (section 7) is passed as random_state to every fit; saga uses it (Model 1 row 16).
+
+# Output folder for Run 2, Model 1
+LASSO_OUTPUT_DIR = ROOT / "results" / "run2_lasso"
