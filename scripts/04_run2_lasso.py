@@ -389,8 +389,7 @@ def coefficients_table(models, info):
 
 # ---------------------------------------------------------------- 5. thresholds, metrics, plots
 # The functions in this section, predictions_table and table_text are copied unchanged from
-# scripts/03_run2_baseline.py (tested; plotting checked on fold 9 on 2026-11-08), so the
-# baseline script stays exactly as it ran.
+# scripts/03_run2_baseline.py, so the baseline and LASSO are scored identically.
 
 def predictions_table(frame, probs):
     # ecg_id, patient_id, sex, age_band, the 5 true labels, the 5 probabilities.

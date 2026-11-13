@@ -1,20 +1,33 @@
-#Data
+# Data
 data/raw/
 data/cleaned/*.csv
-*.csv
+*.npz
 
-#Models
+# Results: 
+results/**
+!results/**/
+!results/**/*.png
+!results/**/metrics_fold*.csv
+!results/**/thresholds.csv
+!results/**/best_c.csv
+!results/**/best_params.csv
+!results/**/shap_importance.csv
+!results/**/lead_importance*.csv
+!results/**/randomised_excess_difference.csv
+results/**/example_*.png
+results/**/*predictions*
+results/**/per_ecg_*
 
-#Python
+# Models
+results/**/*.pt
+results/**/models/
+
+# Python
 __pycache__/
-*.pycache/
 .venv/
 venv/
 env/
 
-
 # Archived exploration and Du 2026 verification (not project code)
 archive/
 doc/
-
-

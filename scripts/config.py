@@ -129,6 +129,39 @@ FEATURES = [c for c in ALL_12SL_COLUMNS if c not in set([ID_COLUMN] + DROPPED)]
 if len(FEATURES) != N_FEATURES:
     raise ValueError(f"config.py: FEATURES has {len(FEATURES)} names, expected {N_FEATURES}")
 
+# Duplicates: 12SL columns that are exact copies of another column on every row of run2.csv.
+# Each pair is (dropped, kept). Kept names match BASELINE_FEATURES or are the standard clinical names.
+DUPLICATES = [
+    ("HR_Ventr_Global", "HR__Global"),             # heart rate; kept name is in BASELINE_FEATURES
+    ("QT_IntCorr_Global", "QT_IntBazett_Global"),  # corrected QT; kept name is in BASELINE_FEATURES
+    ("Q_On_Global", "QRS_On_Global"),              # QRS onset; kept name is the standard clinical name
+    ("Q_Off_Global", "QRS_Off_Global"),            # QRS offset; kept name is the standard clinical name
+]
+DUPLICATE_REASON = ("Exact copy of another 12SL column on every row of run2.csv. "
+                    "Removed from XGBoost onward so importance and SHAP values are not split between two names. "
+                    "The LASSO kept both copies; with exact duplicates its coefficients are not unique "
+                    "but its predictions are (Tibshirani, Electron J Stat 2013).")
+N_FEATURES_DISTINCT = 772  # model inputs from XGBoost onward: N_FEATURES minus one name per DUPLICATES pair
+
+# Stop with an error naming any dropped or kept name that is not in FEATURES.
+_dup_missing = [name for pair in DUPLICATES for name in pair if name not in FEATURES]
+if _dup_missing:
+    raise ValueError(f"config.py: DUPLICATES names not found in FEATURES: {_dup_missing}")
+
+# FEATURES minus the dropped copy of each pair, same order as FEATURES. FEATURES stays as the LASSO used it.
+_dup_dropped = {dropped for dropped, _ in DUPLICATES}
+FEATURES_DISTINCT = [c for c in FEATURES if c not in _dup_dropped]
+
+# Stop if a kept name is missing from FEATURES_DISTINCT.
+_kept_missing = [kept for _, kept in DUPLICATES if kept not in FEATURES_DISTINCT]
+if _kept_missing:
+    raise ValueError(f"config.py: DUPLICATES kept names missing from FEATURES_DISTINCT: {_kept_missing}")
+
+# Stop if the distinct feature list is not exactly N_FEATURES_DISTINCT names.
+if len(FEATURES_DISTINCT) != N_FEATURES_DISTINCT:
+    raise ValueError(f"config.py: FEATURES_DISTINCT has {len(FEATURES_DISTINCT)} names, "
+                     f"expected {N_FEATURES_DISTINCT}")
+
 # ---------------------------------------------------------------- 6. Subgroups
 # Sex coding as in Wagner et al. 2020, Table 2, General Metadata, p6.
 SEX_CODING = {0: "male", 1: "female"}
@@ -259,3 +292,157 @@ LASSO_N_JOBS = 5                    # implementation choice: parallel warm-start
 
 # Output folder for Run 2, Model 1
 LASSO_OUTPUT_DIR = ROOT / "results" / "run2_lasso"
+
+# ---------------------------------------------------------------- 12. XGBoost (Run 2, Model 2)
+# Gradient-boosted trees, one binary model per outcome in OUTCOMES (binary relevance), each tuned
+# separately (Model 2 row 2). Source for each choice: working doc, Model 2 table, row given.
+XGB_INPUTS = FEATURES_DISTINCT        # 772 12SL columns, exact duplicates removed (section 5); age and sex not inputs (row 2)
+XGB_STANDARDISE = False               # no feature scaling: trees split on order, so scaling changes nothing (row 3)
+XGB_SCALE_POS_WEIGHT = "neg/pos"      # negatives / positives on the training rows of each fit only, never held-out data (row 4)
+XGB_CV_FOLDS = TRAIN_FOLDS            # 8 splits over strat_fold 1 to 8, each held out once; folds are patient-separated (row 5)
+XGB_N_SEARCH = 50                     # randomized search: 50 combinations, sampled once with SEED, same 50 for every class (row 5)
+
+# Search ranges (low, high) and the scale each is sampled on (row 5).
+XGB_LEARNING_RATE = (0.03, 0.1)       # uniform (row 5)
+XGB_MAX_DEPTH = (3, 6)                # integer, both ends included (row 5)
+XGB_SUBSAMPLE = (0.6, 1.0)            # uniform (row 5)
+XGB_COLSAMPLE_BYTREE = (0.5, 1.0)     # uniform (row 5)
+XGB_MIN_CHILD_WEIGHT = (1.0, 10.0)    # log-uniform (row 5)
+XGB_SEARCH_SPACE = {                  # name: (range, scale); sampled in this order, one vector of XGB_N_SEARCH per name (row 5)
+    "learning_rate": (XGB_LEARNING_RATE, "uniform"),
+    "max_depth": (XGB_MAX_DEPTH, "integer"),
+    "subsample": (XGB_SUBSAMPLE, "uniform"),
+    "colsample_bytree": (XGB_COLSAMPLE_BYTREE, "uniform"),
+    "min_child_weight": (XGB_MIN_CHILD_WEIGHT, "log-uniform"),
+}
+# reg_lambda, reg_alpha and gamma are not set: XGBoost defaults (row 5).
+XGB_EDGE_TOP_N = 5                    # edge check reports the best and top 5 combinations per class; the script never widens a range (row 5)
+
+# Early stopping (rows 6, 7).
+XGB_N_ESTIMATORS = 2000               # ceiling on boosting rounds (row 6)
+XGB_EARLY_STOPPING_ROUNDS = 100       # stop after 100 rounds without improvement on fold 9 (row 6)
+XGB_EVAL_METRIC = "auc"               # early-stopping metric (row 6)
+XGB_EARLY_STOPPING_FOLD = VALIDATION_FOLD  # fold 9: early stopping and the Youden threshold only; fold 10 never used (rows 6, 7)
+XGB_CEILING_MARGIN = 100              # a fit is near the ceiling if best_iteration >= XGB_N_ESTIMATORS - 100 (row 6)
+# No monotonic constraints (row 9). No nested CV (row 10).
+# Seed: SEED (section 7) samples the search space and is passed as random_state to every fit.
+
+# Implementation choices (not in the working doc)
+XGB_TREE_METHOD = "hist"              # implementation choice: histogram tree method
+XGB_THREADS_PER_FIT = 1               # implementation choice: each fit single-threaded, so results do not depend on scheduling
+XGB_N_JOBS = 5                        # implementation choice: joblib workers over (class, combination, split) tasks on 6 cores
+XGB_KEEP_AWAKE_GRACE_MINUTES = 15     # implementation choice: Windows sleep stays blocked this long after a long run ends
+XGB_TIME_CLASS = "CD"                 # implementation choice: class timed by --time-only (one CV fit, last CV fold held out)
+
+# Output folders for Run 2, Model 2
+XGB_OUTPUT_DIR = ROOT / "results" / "run2_xgboost"
+XGB_MODELS_DIR = XGB_OUTPUT_DIR / "models"   # final models, XGBoost native JSON, for the later SHAP step (no refit needed)
+
+# Stop if the XGBoost inputs are not exactly FEATURES_DISTINCT (same names, same order).
+if list(XGB_INPUTS) != FEATURES_DISTINCT:
+    raise ValueError("config.py: XGB_INPUTS must be exactly FEATURES_DISTINCT")
+# Stop if any search range is empty or reversed.
+_bad_ranges = [name for name, ((lo, hi), _) in XGB_SEARCH_SPACE.items() if not lo < hi]
+if _bad_ranges:
+    raise ValueError(f"config.py: XGB_SEARCH_SPACE ranges with low >= high: {_bad_ranges}")
+
+# ---------------------------------------------------------------- 13. SHAP (Run 2, Model 2 explanation)
+# Exact TreeSHAP for the 5 frozen XGBoost models (XGB_MODELS_DIR). No refitting, no tuning, no
+# thresholds; no SHAP result feeds back into any model.
+SHAP_FOLD = TEST_FOLD          # fold 10: the fold the reported performance comes from; models are frozen, nothing refitted
+SHAP_SCALE = "log-odds"        # XGBoost pred_contribs=True (exact TreeSHAP, built in); additive, same scale as LASSO coefficients
+SHAP_TOP_N = 20                # features shown per class in the top table, bar and beeswarm plots, and the LASSO overlap
+SHAP_ADDITIVITY_TOL = 1e-4     # max |sum(SHAP) + bias - log-odds output| allowed per ECG and class; stop otherwise.
+# 32-bit floats: XGBoost returns SHAP values and margins in float32; summing 772 terms over up to 576 trees gives
+# rounding differences up to about 1e-5 (observed max 1.006e-05, CD). 1e-4 log-odds changes a probability by at most 2.5e-05.
+
+# Output folder for the SHAP step
+SHAP_OUTPUT_DIR = ROOT / "results" / "run2_xgboost_shap"
+
+# Stop if the SHAP settings are not the supported design.
+if SHAP_FOLD != TEST_FOLD:
+    raise ValueError("config.py: SHAP_FOLD must be TEST_FOLD (frozen models, reported fold)")
+if SHAP_SCALE != "log-odds":
+    raise ValueError("config.py: SHAP_SCALE must be 'log-odds' (pred_contribs=True)")
+
+# ---------------------------------------------------------------- 15. CNN (Run 2, Model 3)
+# A new fcn_wang trained from scratch on the Run 2 cohort. Same architecture and hyperparameters as
+# Run 1 (section 9, not duplicated here), with balanced class weights (Run 1 unweighted). Nothing from Run 1 is reused: no weights, results or
+# normalisation values. Source for each choice: working doc, Model 3 table, row given.
+# Row 1: fcn_wang on raw waveforms (architecture, section 9).
+# Row 2: training settings follow Strodthoff 2021: 100 Hz, 2.5 s random crops, max aggregation over windows, no filtering (section 9).
+CNN2_COHORT_CSV = RUN2_COHORT_CSV          # same ECGs and folds as the other Run 2 models; labels = OUTCOMES; no age or sex inputs (row 4)
+CNN2_THRESHOLD_RULE = THRESHOLD_RULE       # Youden threshold per class on fold 9, evaluation as the other models (row 4)
+CNN2_RECORD_SAMPLES = 1000                 # implementation choice: PTB-XL records are 10 s at 100 Hz; stop on any other shape
+CNN2_TORCH_THREADS = 6                     # runs locally on CPU (row 3); torch intra-op threads, same as Run 1 (torch default on this 6-core CPU); fixed so fold 9 can be recomputed exactly
+CNN2_KEEP_AWAKE_GRACE_MINUTES = 15         # implementation choice: Windows sleep stays blocked this long after a long run ends
+CNN2_CLASS_WEIGHT = "balanced"             # same rule as baseline, LASSO and XGBoost; per class, computed on folds 1 to 8 only: positive weight n/(2*pos), negative weight n/(2*neg), applied per element in binary cross-entropy, so the mean weight is 1
+
+# Output folder for Run 2, Model 3
+CNN2_OUTPUT_DIR = ROOT / "results" / "run2_cnn"
+CNN2_MODEL_PT = CNN2_OUTPUT_DIR / "model_final.pt"   # the only model file 08_run2_cnn.py may load
+
+# Stop if the Run 2 CNN would write to or read from the Run 1 folder.
+if CNN2_OUTPUT_DIR == CNN_OUTPUT_DIR or CNN2_MODEL_PT == MODEL_FINAL_PT:
+    raise ValueError("config.py: CNN2_OUTPUT_DIR / CNN2_MODEL_PT must not be the Run 1 CNN folder or model")
+if CNN2_THRESHOLD_RULE != "youden":
+    raise ValueError("config.py: CNN2_THRESHOLD_RULE must be 'youden'")
+if CNN2_CLASS_WEIGHT != "balanced":
+    raise ValueError("config.py: CNN2_CLASS_WEIGHT must be 'balanced'")
+
+# ---------------------------------------------------------------- 14. Combined curves (Run 2, fold 10)
+# Placed after section 15 because it lists CNN2_OUTPUT_DIR. Used by 07_combined_curves.py, which only
+# reads the existing fold10_predictions.csv and metrics_fold10.csv of each model; nothing is refitted.
+CURVE_MODELS = [                                   # (model name, results folder); order = figure order
+    ("Baseline", BASELINE_OUTPUT_DIR),
+    ("LASSO", LASSO_OUTPUT_DIR),
+    ("XGBoost", XGB_OUTPUT_DIR),
+    ("CNN", CNN2_OUTPUT_DIR),
+]
+CURVE_FOLD = TEST_FOLD                             # fold 10: the reported fold
+CURVE_CLASS_COLOURS = {                            # dataviz reference categorical palette, slots 1-5 in fixed order (implementation choice)
+    "NORM": "#2a78d6", "MI": "#eb6834", "STTC": "#1baf7a", "CD": "#eda100", "HYP": "#e87ba4"}
+FIGURES_DIR = ROOT / "results" / "figures"
+
+# Stop if the class colours do not cover exactly OUTCOMES, in order.
+if list(CURVE_CLASS_COLOURS) != OUTCOMES:
+    raise ValueError("config.py: CURVE_CLASS_COLOURS keys must be exactly OUTCOMES, in order")
+if CURVE_FOLD != TEST_FOLD:
+    raise ValueError("config.py: CURVE_FOLD must be TEST_FOLD")
+
+# ---------------------------------------------------------------- 16. CNN attribution (Run 2, Model 3 row 5)
+# Explains the frozen Run 2 CNN (CNN2_MODEL_PT) with two attribution methods, each with a weight-
+# randomisation sanity check, and measures their agreement. No retraining; nothing feeds back into any model.
+# Attribution methods can be unstable and must be reported with sanity checks (Arends et al., Eur Heart J
+# Digit Health 2026;7:ztag038; Adebayo et al., NeurIPS 2018).
+ATTR_METHODS = ["guided_gradcam_abs", "integrated_gradients"]  # Guided Grad-CAM with absolute values: best by localisation and cardiologist ratings on PTB-XL (Suh et al., Comput Biol Med 2024;182:109088); integrated gradients (Sundararajan et al., ICML 2017): good on perturbation metrics (Suh 2024), sums exactly to the change in output (row 5)
+ATTR_FOLD = TEST_FOLD             # fold 10, frozen model; same fold as the XGBoost SHAP (row 5)
+ATTR_TARGET = "logit"             # attributions on the class logit, same scale as SHAP (row 5)
+GRADCAM_LAYER = "features.8"      # output of the last conv block, after its ReLU; 249 samples (even kernel 8), resized to 250 by linear interpolation (row 5)
+IG_BASELINE = "zeros"             # flat line at the training mean after normalisation (row 5)
+IG_STEPS = 400                    # 400 intervals (401 points), trapezoid rule (row 5); chosen so the IG completeness check holds (Sundararajan 2017)
+IG_COMPLETENESS_TOL = 0.05        # |sum(IG) - (logit(x) - logit(baseline))| <= 5% of max(|logit(x) - logit(baseline)|, IG_COMPLETENESS_FLOOR) ... (row 5)
+IG_COMPLETENESS_FLOOR = 0.1       # relative error is undefined as Δlogit approaches 0; for |Δlogit| < 0.1 the allowed error is fixed at 0.005 logit
+IG_CHUNK_POINTS = 51              # implementation choice: IG points evaluated per chunk (memory only; gradients summed over chunks)
+IG_COMPLETENESS_MIN_SHARE = 0.95  # ... for at least 95% of explained windows; stop otherwise (row 5); pooled across classes; per-class pass shares are reported
+ATTR_N_EXAMPLES = 3               # example ECGs per class, true positives drawn with default_rng(SEED) (row 5)
+ATTR_N_RANDOMISATION = 50         # further true positives per class for the cascading weight-randomisation check (Adebayo 2018; Arends 2026) (row 5)
+ATTR_RANDOMISATION_LAYERS = [     # cascade order, output layer back to the first conv layer, one module per step (row 5)
+    "head.6", "head.4", "head.2", "head.0", "features.7", "features.6",
+    "features.4", "features.3", "features.1", "features.0"]
+ATTR_BATCH_WINDOWS = 8            # implementation choice: windows per attribution batch (IG runs 51 points per window); memory only
+ATTR_OUTPUT_DIR = ROOT / "results" / "run2_cnn_attribution"
+
+# Stop if the attribution settings are not the supported design.
+if ATTR_METHODS != ["guided_gradcam_abs", "integrated_gradients"]:
+    raise ValueError("config.py: ATTR_METHODS must be ['guided_gradcam_abs', 'integrated_gradients']")
+if ATTR_FOLD != TEST_FOLD or ATTR_TARGET != "logit" or IG_BASELINE != "zeros":
+    raise ValueError("config.py: ATTR_FOLD must be TEST_FOLD, ATTR_TARGET 'logit', IG_BASELINE 'zeros'")
+
+# ---------------------------------------------------------------- 17. Attribution checks (10, 11)
+# Read-only checks of the Run 2 CNN attribution (amplitude comparison, signed-IG randomisation).
+ATTR_CHECK_N_BOOT = 2000          # patient-level bootstrap for the amplitude excess; 2,000 resamples, default_rng(SEED)
+ATTR_CHECK_OUTPUT_DIR = ROOT / "results" / "run2_cnn_attribution_checks"
+
+if ATTR_CHECK_OUTPUT_DIR in (ATTR_OUTPUT_DIR, CNN2_OUTPUT_DIR):
+    raise ValueError("config.py: ATTR_CHECK_OUTPUT_DIR must differ from ATTR_OUTPUT_DIR and CNN2_OUTPUT_DIR")

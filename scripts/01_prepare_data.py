@@ -148,7 +148,7 @@ SEX_TEXT = f"0 = {cfg.SEX_CODING[0]}, 1 = {cfg.SEX_CODING[1]}"
 BAND_LABELS = [label for label, _ in cfg.AGE_BANDS]
 BAND_EDGES = [-np.inf] + [upper for _, upper in cfg.AGE_BANDS if upper is not None] + [np.inf]
 
-# Wording kept exactly as in the earlier notes (checked by the before/after comparison).
+# Column descriptions written into the .txt notes.
 COLUMN_DESC = {
     "ecg_id": "ECG record identifier (PTB-XL).",
     "patient_id": "Patient identifier (PTB-XL).",
