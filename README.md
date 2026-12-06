@@ -168,6 +168,6 @@ I've struggled with numbers for the longest time. Coding, statistics, machine le
 
 So I made this with Claude. A visual walkthrough of our entire project, designed for anyone who finds walls of text and code overwhelming. No jargon without a plain-language definition. No table without a picture that tells the same story. If I could understand it, you can too.
 
-Open [results_visual.html](results_visual.html) in your browser, or view it live here.
+Open [results_visual.html](results_visual.html) in your browser, or [view it live here](https://drhidden.github.io/ptbxl-multi-beat/results_visual.html).
 
 I still struggle. But asking the dumbest questions, going back to foundations, making things as simple as they possibly can be, that is what has carried me this far. And honestly, so has artificial intelligence. I know people have strong opinions about AI in academia. But being able to go back and forth with a model, challenge it, get challenged back, break a concept down a million different ways until it clicks, while understanding that the model has limitations and that every decision is still mine to make, has been one of the most useful learning tools I have ever had. This page is proof of that, not proof that AI did my work, but proof that I was able to maximally use AI to build a pipeline and to understand my work well enough to explain it to a child.
