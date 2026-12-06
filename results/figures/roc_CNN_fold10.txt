@@ -1,0 +1,17 @@
+roc_CNN_fold10.png
+Written: 2026-11-12 12:14:49 by scripts/07_combined_curves.py
+
+WHAT IT IS
+CNN, fold 10: ROC curves of the 5 superclasses on one plot, colours {'NORM': '#2a78d6', 'MI': '#eb6834', 'STTC': '#1baf7a', 'CD': '#eda100', 'HYP': '#e87ba4'}. Grey dashed diagonal = chance. Legend '<class> (AUROC x.xxx)'; title macro AUROC = unweighted mean of the 5 class AUROCs. No macro-averaged curve.
+
+SOURCE
+results/run2_cnn/fold10_predictions.csv
+results/run2_cnn/metrics_fold10.csv
+
+CHECK (values behind every printed number vs metrics_fold10.csv, full precision)
+CNN NORM AUROC: computed 0.9486311632908492, metrics_fold10.csv 0.9486311632908492, printed 0.949, equal
+CNN MI AUROC: computed 0.934827323775634, metrics_fold10.csv 0.934827323775634, printed 0.935, equal
+CNN STTC AUROC: computed 0.937806294137163, metrics_fold10.csv 0.937806294137163, printed 0.938, equal
+CNN CD AUROC: computed 0.924892990408083, metrics_fold10.csv 0.924892990408083, printed 0.925, equal
+CNN HYP AUROC: computed 0.9020464086058282, metrics_fold10.csv 0.9020464086058282, printed 0.902, equal
+CNN macro AUROC: computed 0.9296408360435114, metrics_fold10.csv 0.9296408360435114, printed 0.930, equal

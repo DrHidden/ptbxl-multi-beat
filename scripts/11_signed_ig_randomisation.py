@@ -93,12 +93,12 @@ def nanmean(v):
 
 def settings_lines():
     return [
-        f"Model             : {cfg.CNN2_MODEL_PT} (frozen; 09 source guard)",
+        f"Model             : {cfg.repo_path(cfg.CNN2_MODEL_PT)} (frozen; 09 source guard)",
         f"ECGs              : per class the {cfg.ATTR_N_EXAMPLES} examples + {cfg.ATTR_N_RANDOMISATION} randomisation true positives "
-        f"of 09 ({ATTR / 'examples.csv'}), on 09's explained window (argmax per-window sigmoid)",
+        f"of 09 ({cfg.repo_path(ATTR / 'examples.csv')}), on 09's explained window (argmax per-window sigmoid)",
         f"IG                : 09 Explainer.integrated_gradients, baseline zeros, {cfg.IG_STEPS} intervals, trapezoid rule, "
         f"chunks of {cfg.IG_CHUNK_POINTS} points, batches of {cfg.ATTR_BATCH_WINDOWS} windows; target = class logit",
-        f"Reference map     : signed trained-model IG from {ATTR}\\attr_integrated_gradients_<class>.npz (the maps 09 used)",
+        f"Reference map     : signed trained-model IG from {cfg.repo_path(ATTR)}/attr_integrated_gradients_<class>.npz (the maps 09 used)",
         f"Cascade           : {cfg.ATTR_RANDOMISATION_LAYERS}; each step torch.manual_seed({cfg.SEED}) then reset_parameters() "
         "on a deep copy of the model, cumulative (as 09)",
         "Pearson           : per ECG, signed reference map vs signed map (12 x 250 flattened); NaN if a map is constant; mean over ECGs",
@@ -137,7 +137,7 @@ def main():
     if list(saved.get("train_ecg_ids", [])) != train_ids or saved.get("n_train") != len(train_ids):
         fail("Stored training ecg_ids differ from folds 1 to 8 of run2.csv")
     mean, sd = saved["scaler_mean"], saved["scaler_sd"]
-    checks.append(f"Model source: {cfg.CNN2_MODEL_PT}; stored script 08_run2_cnn.py; stored training ecg_ids equal "
+    checks.append(f"Model source: {cfg.repo_path(cfg.CNN2_MODEL_PT)}; stored script 08_run2_cnn.py; stored training ecg_ids equal "
                   f"folds {cfg.TRAIN_FOLDS} of run2.csv (n_train {saved['n_train']}); stored mean {mean!r}, SD {sd!r} used")
     checks.append(cnn.source_guard(cfg.CNN2_MODEL_PT, saved, cnn.fold_frame(df, cfg.TRAIN_FOLDS)))
     model = run1.FcnWang(cfg.CNN_LEADS, K)

@@ -1,0 +1,157 @@
+SUMMARY
+What ran: --validation-only, 2026-11-09 16:26:36; randomized search, 50 combinations x 8 CV splits x 5 classes; fold 10 not loaded.
+Timing, tuning (wall, parallel): 17947.0 s (4.99 h)
+Timing, refits (wall, parallel): 87.0 s (0.02 h)
+Timing, total: 18037.1 s (5.01 h)
+Best combination per class: NORM 22; MI 24; STTC 15; CD 15; HYP 24
+Final best_iteration: NORM 271; MI 320; STTC 320; CD 575; HYP 212
+FINAL MODELS NEAR THE CEILING (best_iteration >= 1900): none
+CV fits near the ceiling (of 400 per class): NORM 0; MI 0; STTC 0; CD 0; HYP 0
+Fold 9 AUROC: NORM 0.9476034544672348; MI 0.9422384811751083; STTC 0.9346302162885859; CD 0.9254730662898112; HYP 0.9228408098898933; macro 0.9345572056221269
+Fold 9 AUPRC: NORM 0.931168279861273; MI 0.8633580534613167; STTC 0.8059364674184134; CD 0.8586941326690658; HYP 0.7032578455473846; macro 0.8324829557914907
+Stop: none; run completed.
+
+Run 2, Model 2: XGBoost
+Mode: validation-only (fold 10 not loaded)
+Date run: 2026-11-09 16:26:36
+Script: scripts/05_run2_xgboost.py (Python 3.13.14 at .venv/Scripts/python.exe, xgboost 3.4.1, scikit-learn 1.9.1, pandas 3.0.5, numpy 2.5.2, joblib 1.6.0)
+
+SETTINGS
+Model             : XGBoost (XGBClassifier, binary:logistic), one per superclass (binary relevance), outcomes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Inputs            : config.XGB_INPUTS = FEATURES_DISTINCT, 772 12SL columns (age and sex not inputs; duplicates removed: ['HR_Ventr_Global', 'QT_IntCorr_Global', 'Q_On_Global', 'Q_Off_Global'])
+Scaling           : none (XGB_STANDARDISE = False)
+Class imbalance   : scale_pos_weight = negatives / positives on the training rows of each fit
+Search            : randomized, 50 combinations sampled once with numpy default_rng(SEED = 50), same for every class; learning_rate 0.03 to 0.1 (uniform); max_depth 3 to 6 (integer); subsample 0.6 to 1.0 (uniform); colsample_bytree 0.5 to 1.0 (uniform); min_child_weight 1.0 to 10.0 (log-uniform); reg_lambda, reg_alpha, gamma at XGBoost defaults
+Tuning            : 8-fold CV over strat_fold [1, 2, 3, 4, 5, 6, 7, 8], each held out once; AUROC on the held-out fold; best = highest mean AUROC, ties -> lowest combination number
+Early stopping    : eval_set fold 9, eval_metric 'auc', early_stopping_rounds 100, n_estimators ceiling 2000; predictions at best_iteration; near ceiling = best_iteration >= 1900
+tree_method / threads per fit / workers : hist / 1 / 5 (implementation choices)
+Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties -> highest threshold; positive if prob >= threshold)
+Seed              : 50 (search sampling and random_state of every fit)
+Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Cohort file       : data/cleaned/run2.csv
+
+COUNTS PER FOLD (ECGs and positives per superclass)
+ strat_fold  ECGs  NORM  MI  STTC  CD  HYP
+          1  2128   931 549   524 479  263
+          2  2122   955 538   523 480  263
+          3  2136   979 528   513 486  264
+          4  2117   917 550   524 494  260
+          5  2120   928 561   530 492  265
+          6  2104   911 561   525 491  269
+          7  2116   954 549   519 477  264
+          8  2115   925 535   513 488  265
+          9  2135   947 539   528 493  266
+
+Training rows (folds [1, 2, 3, 4, 5, 6, 7, 8]): 16958
+Validation rows (fold 9): 2135
+Test rows (fold 10): not loaded (validation-only)
+Patient separation checked over folds [1, 2, 3, 4, 5, 6, 7, 8, 9]: no patient_id in two folds
+DUPLICATES equality checked on the 19093 rows read: all 4 pairs exactly equal
+
+TIMINGS (seconds)
+  tuning (wall, parallel): 17947.0
+  refits (wall, parallel): 87.0
+  total: 18037.1
+  summed CV fit time (serial equivalent): 89025.6
+  CV fits: 2000; best_iteration min 13, median 239.0, max 1219
+
+CV FITS NEAR THE CEILING (best_iteration >= 1900, of 400 per class)
+  NORM 0, MI 0, STTC 0, CD 0, HYP 0
+  per class and combination (count of the 8 fits): none
+
+BEST COMBINATION PER SUPERCLASS
+superclass  combination        learning_rate  max_depth          subsample   colsample_bytree  min_child_weight         AUROC_mean             AUROC_sd  n_combinations_tied  final_scale_pos_weight  final_best_iteration  final_near_ceiling
+      NORM           22  0.05616116190058959          6   0.71584037309559 0.9093953398189891 8.375108794459114 0.9640452883294678 0.002744560007145006                    1      1.2610666666666666                   271               False
+        MI           24 0.034298567147673986          6 0.6666022140270468 0.5076501467603576  5.05731981597227   0.95116282978155 0.004313406930024277                    1      2.8796614047128806                   320               False
+      STTC           15  0.03780204605078098          5  0.763233905507401 0.5495117466011148 4.798460286477498 0.9398091015829819  0.00613751683585767                    1       3.065691680652122                   320               False
+        CD           15  0.03780204605078098          5  0.763233905507401 0.5495117466011148 4.798460286477498 0.9388423467218352 0.008062743520607412                    1       3.362747620272704                   575               False
+       HYP           24 0.034298567147673986          6 0.6666022140270468 0.5076501467603576  5.05731981597227 0.9355305312958437 0.005612124550979137                    1       7.025556081400852                   212               False
+
+EDGE CHECK (best and top 5 combinations per class; ranges not widened)
+Position = (value - low) / (high - low) on the sampling scale (log scale for log-uniform); 0 = low edge, 1 = high edge. Rank 1 is the best combination.
+Ranges and sampled values (all 50 combinations):
+  learning_rate: range 0.03 to 0.1 (uniform); sampled min np.float64(0.03025069970629752) (position np.float64(0.0035814243756788645)), max np.float64(0.09906776101053305) (position np.float64(0.9866823001504721))
+  max_depth: range 3 to 6 (integer); sampled min np.int64(3) (position np.float64(0.0)), max np.int64(6) (position np.float64(1.0))
+  subsample: range 0.6 to 1.0 (uniform); sampled min np.float64(0.6069087013490196) (position np.float64(0.01727175337254916)), max np.float64(0.9977815120158802) (position np.float64(0.9944537800397004))
+  colsample_bytree: range 0.5 to 1.0 (uniform); sampled min np.float64(0.5067112103751499) (position np.float64(0.013422420750299757)), max np.float64(0.9772278051700474) (position np.float64(0.9544556103400947))
+  min_child_weight: range 1.0 to 10.0 (log-uniform); sampled min np.float64(1.0754201525506608) (position np.float64(0.03157817056358834)), max np.float64(8.854548014014828) (position np.float64(0.9471663972562827))
+
+NORM:
+ rank  combination         AUROC_mean        learning_rate    pos_learning_rate  max_depth      pos_max_depth          subsample       pos_subsample   colsample_bytree  pos_colsample_bytree   min_child_weight  pos_min_child_weight
+    1           22 0.9640452883294678  0.05616116190058959    0.373730884294137          6                1.0   0.71584037309559  0.2896009327389751 0.9093953398189891    0.8187906796379782  8.375108794459114    0.9229904573239714
+    2           19 0.9640390220548365 0.031055612675282382 0.015080181075462613          5 0.6666666666666666 0.6632178113619852 0.15804452840496308 0.6490806354964029   0.29816127099280587 3.3376340305468033     0.523438714839482
+    3            7 0.9638910692835925  0.03455182497552221  0.06502607107888878          5 0.6666666666666666 0.9414340009386988   0.853585002346747  0.524079489159005   0.04815897831801008  7.398978244489475     0.869171750350192
+    4           24 0.9638220857522097 0.034298567147673986  0.06140810210962838          6                1.0 0.6666022140270468   0.166505535067617 0.5076501467603576  0.015300293520715158   5.05731981597227    0.7039204185168975
+    5           37  0.963711296087518  0.04238192283954497  0.17688461199349959          5 0.6666666666666666  0.793617249676385  0.4840431241909626 0.7128264852582311    0.4256529705164622  1.809705567953561    0.2576079225959841
+
+MI:
+ rank  combination         AUROC_mean        learning_rate    pos_learning_rate  max_depth      pos_max_depth          subsample       pos_subsample   colsample_bytree  pos_colsample_bytree   min_child_weight  pos_min_child_weight
+    1           24   0.95116282978155 0.034298567147673986  0.06140810210962838          6                1.0 0.6666022140270468   0.166505535067617 0.5076501467603576  0.015300293520715158   5.05731981597227    0.7039204185168975
+    2           19 0.9507316381222337 0.031055612675282382 0.015080181075462613          5 0.6666666666666666 0.6632178113619852 0.15804452840496308 0.6490806354964029   0.29816127099280587 3.3376340305468033     0.523438714839482
+    3           10 0.9503933871920682  0.04861760581745886   0.2659657973922694          5 0.6666666666666666 0.7917995654721285 0.47949891368032127 0.5842188148785759    0.1684376297571517   7.92436341841368    0.8989643844576882
+    4            5 0.9503690248636283  0.04657834905386519  0.23683355791235983          5 0.6666666666666666 0.8736789299968442  0.6841973249921104 0.6718224175496061    0.3436448350992123  8.072655245065508    0.9070164056776777
+    5            7 0.9503260529253279  0.03455182497552221  0.06502607107888878          5 0.6666666666666666 0.9414340009386988   0.853585002346747  0.524079489159005   0.04815897831801008  7.398978244489475     0.869171750350192
+
+STTC:
+ rank  combination         AUROC_mean        learning_rate   pos_learning_rate  max_depth      pos_max_depth          subsample       pos_subsample   colsample_bytree  pos_colsample_bytree   min_child_weight  pos_min_child_weight
+    1           15 0.9398091015829819  0.03780204605078098 0.11145780072544262          5 0.6666666666666666  0.763233905507401 0.40808476376850256 0.5495117466011148   0.09902349320222958  4.798460286477498    0.6811019048009216
+    2           24 0.9396913077920506 0.034298567147673986 0.06140810210962838          6                1.0 0.6666022140270468   0.166505535067617 0.5076501467603576  0.015300293520715158   5.05731981597227    0.7039204185168975
+    3           37 0.9393159360906953  0.04238192283954497 0.17688461199349959          5 0.6666666666666666  0.793617249676385  0.4840431241909626 0.7128264852582311    0.4256529705164622  1.809705567953561    0.2576079225959841
+    4           50 0.9393132812541333  0.06077183919772301 0.43959770282461447          6                1.0 0.8212738513031451  0.5531846282578629 0.9772278051700474    0.9544556103400947 1.5455295435791345   0.18907731123740926
+    5            7 0.9393084526555646  0.03455182497552221 0.06502607107888878          5 0.6666666666666666 0.9414340009386988   0.853585002346747  0.524079489159005   0.04815897831801008  7.398978244489475     0.869171750350192
+
+CD:
+ rank  combination         AUROC_mean       learning_rate     pos_learning_rate  max_depth      pos_max_depth          subsample       pos_subsample   colsample_bytree  pos_colsample_bytree   min_child_weight  pos_min_child_weight
+    1           15 0.9388423467218352 0.03780204605078098   0.11145780072544262          5 0.6666666666666666  0.763233905507401 0.40808476376850256 0.5495117466011148   0.09902349320222958  4.798460286477498    0.6811019048009216
+    2           17  0.938493344972239 0.07052576737453178    0.5789395339218826          5 0.6666666666666666 0.9815182445987601  0.9537956114969004 0.5199486695943316   0.03989733918866323 1.4682212724938106   0.16679151210687485
+    3            7 0.9383069164127578 0.03455182497552221   0.06502607107888878          5 0.6666666666666666 0.9414340009386988   0.853585002346747  0.524079489159005   0.04815897831801008  7.398978244489475     0.869171750350192
+    4           36 0.9382903065179491 0.03257124061265142   0.03673200875216311          4 0.3333333333333333 0.9386662983142453  0.8466657457856133 0.7994752476625969    0.5989504953251938 4.6782107774296335    0.6700797851115281
+    5           43 0.9382898479764119 0.03025069970629752 0.0035814243756788645          4 0.3333333333333333 0.6443139328462271 0.11078483211556772  0.667012947205941    0.3340258944118819 1.5585417861910111    0.1927184506737483
+
+HYP:
+ rank  combination         AUROC_mean        learning_rate   pos_learning_rate  max_depth      pos_max_depth          subsample      pos_subsample   colsample_bytree  pos_colsample_bytree   min_child_weight  pos_min_child_weight
+    1           24 0.9355305312958437 0.034298567147673986 0.06140810210962838          6                1.0 0.6666022140270468  0.166505535067617 0.5076501467603576  0.015300293520715158   5.05731981597227    0.7039204185168975
+    2           22 0.9353970351970569  0.05616116190058959   0.373730884294137          6                1.0   0.71584037309559 0.2896009327389751 0.9093953398189891    0.8187906796379782  8.375108794459114    0.9229904573239714
+    3           37 0.9351702133113162  0.04238192283954497 0.17688461199349959          5 0.6666666666666666  0.793617249676385 0.4840431241909626 0.7128264852582311    0.4256529705164622  1.809705567953561    0.2576079225959841
+    4            7  0.935055204361495  0.03455182497552221 0.06502607107888878          5 0.6666666666666666 0.9414340009386988  0.853585002346747  0.524079489159005   0.04815897831801008  7.398978244489475     0.869171750350192
+    5           27 0.9350426084419478 0.061402738512920725 0.44861055018458174          5 0.6666666666666666 0.7294274420527098 0.3235686051317746 0.8763954051319574    0.7527908102639147 1.8208730035265732   0.26027965705744927
+
+THRESHOLDS (Youden, fold 9)
+superclass           threshold           youden_J        sensitivity        specificity  n_thresholds_tied
+      NORM  0.6217806339263916 0.7518879395859333  0.880675818373812 0.8712121212121212                  1
+        MI 0.30501803755760193 0.7295348761514175 0.8886827458256029 0.8408521303258145                  1
+      STTC 0.44517552852630615 0.7325797646659501 0.8806818181818182  0.851897946484132                  1
+        CD  0.3842853903770447  0.716367760090722 0.7931034482758621 0.9232643118148599                  1
+       HYP  0.2821066975593567 0.7073301230604602 0.8571428571428571  0.850187265917603                  1
+
+METRICS, FOLD 9 (validation)
+superclass    n  positives              AUROC              AUPRC           threshold        sensitivity        specificity   TP   FP   TN   FN
+      NORM 2135        947 0.9476034544672348  0.931168279861273  0.6217806339263916  0.880675818373812 0.8712121212121212  834  153 1035  113
+        MI 2135        539 0.9422384811751083 0.8633580534613167 0.30501803755760193 0.8886827458256029 0.8408521303258145  479  254 1342   60
+      STTC 2135        528 0.9346302162885859 0.8059364674184134 0.44517552852630615 0.8806818181818182  0.851897946484132  465  238 1369   63
+        CD 2135        493 0.9254730662898112 0.8586941326690658  0.3842853903770447 0.7931034482758621 0.9232643118148599  391  126 1516  102
+       HYP 2135        266 0.9228408098898933 0.7032578455473846  0.2821066975593567 0.8571428571428571  0.850187265917603  228  280 1589   38
+     macro 2135            0.9345572056221269 0.8324829557914907                                                                              
+
+FOLD 10: not loaded, not scored (validation-only run).
+
+================================================================================
+Run 2, Model 2: XGBoost
+Mode: full (fold 10 evaluated once; tuning not repeated)
+Date run: 2026-11-10 10:11:11
+Script: scripts/05_run2_xgboost.py (Python 3.13.14 at .venv/Scripts/python.exe, xgboost 3.4.1, scikit-learn 1.9.1, pandas 3.0.5, numpy 2.5.2, joblib 1.6.0)
+Best combinations read from best_params.csv; refit on folds [1, 2, 3, 4, 5, 6, 7, 8] (early stopping on fold 9); best_iteration, fold 9 probabilities and thresholds checked identical to the validation-only files.
+Test rows (fold 10): 2143
+Patients shared between test fold and other folds: 0
+Curves written: 10 PNG files
+Full-run time: 104.5 s
+
+METRICS, FOLD 10 (test, evaluated once, at fold 9 thresholds)
+superclass    n  positives              AUROC              AUPRC           threshold        sensitivity        specificity   TP   FP   TN   FN
+      NORM 2143        955 0.9496721138082396 0.9317825479835848  0.6217806339263916 0.8963350785340314 0.8569023569023569  856  170 1018   99
+        MI 2143        549 0.9453466208665008 0.8728382199693199 0.30501803755760193 0.9034608378870674 0.8281053952321205  496  274 1320   53
+      STTC 2143        520 0.9377411251718091  0.833763723310877 0.44517552852630615 0.8557692307692307 0.8662969808995687  445  217 1406   75
+        CD 2143        489  0.922207550389092 0.8573240904545145  0.3842853903770447 0.7811860940695297 0.9123337363966143  382  145 1509  107
+       HYP 2143        261 0.9162666275788779  0.709195676163755  0.2821066975593567 0.8084291187739464 0.8443145589798087  211  293 1589   50
+     macro 2143            0.9342468075629039 0.8409808515764101                                                                              

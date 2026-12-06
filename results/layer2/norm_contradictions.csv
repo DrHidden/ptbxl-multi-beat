@@ -1,0 +1,4 @@
+source,n_ecgs,n_norm_positive,n_norm_and_disease,share_norm_and_disease
+XGBoost,2143,1026,228,0.10639290713952403
+CNN,2143,1143,363,0.16938870741950537
+cardiologists,2143,955,48,0.022398506766215586

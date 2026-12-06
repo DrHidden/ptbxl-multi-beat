@@ -1,0 +1,8 @@
+scripts/16_lvh_xgboost.py
+Mode: full. Started 2026-11-24 14:17:32
+
+Step 1: folds seen [np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7), np.int64(8), np.int64(9), np.int64(10)]; fold 10 evaluation rows: 1842 ECGs, 1625 patients, 164 positive
+Step 2: loaded results/lvh_xgboost/model_lvh.json (best_iteration 87); fold 9 identity check PASSED (max difference 0.000e+00)
+Step 3: threshold 0.401281 read from results/lvh_xgboost/thresholds.csv (set on fold 9)
+Step 4: fold 10 AUROC 0.958920, AUPRC 0.734120, sensitivity 0.871951, specificity 0.901073
+Finished 2026-11-24 14:17:38

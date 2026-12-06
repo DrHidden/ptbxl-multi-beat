@@ -1,0 +1,13 @@
+scripts/17_lvh_cnn.py
+Mode: validation. Started 2026-11-24 14:17:44
+
+Step 1: patient separation checked over folds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]: no patient_id in two folds
+  train folds [1, 2, 3, 4, 5, 6, 7, 8]: 15821 ECGs, 1369 positive; fold 9: 1993 ECGs, 156 positive
+  signals loaded in 209.3 s; scaler (folds [1, 2, 3, 4, 5, 6, 7, 8]) mean -0.0008475874835388958, SD 0.2209525917555538
+  Class weights (balanced, from folds [1, 2, 3, 4, 5, 6, 7, 8], n 15821): pos 5.778305, neg 0.547364
+  model parameters 309249, batches per epoch 124
+
+Step 2: trained 50 epochs; training 1885.7 s, fold 9 evaluation 635.2 s
+Step 3: saved results/lvh_cnn/model_final.pt
+Step 4: fold 9 Youden threshold 0.449995 (J = 0.805794, 1 tied, highest taken); AUROC 0.958136, AUPRC 0.674453
+Finished 2026-11-24 15:03:34

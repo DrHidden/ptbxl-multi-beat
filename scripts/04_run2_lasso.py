@@ -560,7 +560,7 @@ def settings_lines():
         f"Parallel jobs     : {cfg.LASSO_N_JOBS}",
         f"Folds             : train {cfg.TRAIN_FOLDS}, validation {cfg.VALIDATION_FOLD}, test {cfg.TEST_FOLD}",
         f"AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes",
-        f"Cohort file       : {cfg.RUN2_COHORT_CSV}",
+        f"Cohort file       : {cfg.repo_path(cfg.RUN2_COHORT_CSV)}",
     ]
 
 

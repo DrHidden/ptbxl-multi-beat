@@ -82,7 +82,7 @@ def fail(msg):
 
 def settings_lines():
     return [
-        f"Model             : {cfg.CNN2_MODEL_PT} (frozen; 09 source guard)",
+        f"Model             : {cfg.repo_path(cfg.CNN2_MODEL_PT)} (frozen; 09 source guard)",
         f"Randomised model  : deep copy of the trained model; for each layer of {cfg.ATTR_RANDOMISATION_LAYERS} in order, "
         f"torch.manual_seed({cfg.SEED}) then reset_parameters() (= step 10 of the cascade in 09 and 11)",
         f"ECGs              : every fold {cfg.ATTR_FOLD} true positive per class (tp = 1 in attr_integrated_gradients_<class>.npz), "
@@ -139,7 +139,7 @@ def main():
     if list(saved.get("train_ecg_ids", [])) != train_ids or saved.get("n_train") != len(train_ids):
         fail("Stored training ecg_ids differ from folds 1 to 8 of run2.csv")
     mean, sd = saved["scaler_mean"], saved["scaler_sd"]
-    checks.append(f"Model source: {cfg.CNN2_MODEL_PT}; stored script 08_run2_cnn.py; stored training ecg_ids equal "
+    checks.append(f"Model source: {cfg.repo_path(cfg.CNN2_MODEL_PT)}; stored script 08_run2_cnn.py; stored training ecg_ids equal "
                   f"folds {cfg.TRAIN_FOLDS} of run2.csv (n_train {saved['n_train']}); stored mean {mean!r}, SD {sd!r} used")
     checks.append(cnn.source_guard(cfg.CNN2_MODEL_PT, saved, cnn.fold_frame(df, cfg.TRAIN_FOLDS)))
     model = run1.FcnWang(cfg.CNN_LEADS, K)

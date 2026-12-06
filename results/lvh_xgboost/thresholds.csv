@@ -1,0 +1,2 @@
+outcome,threshold,youden_j,n_thresholds_tied,fold,rule
+lvh_label,0.40128087997436523,0.8113039654955823,1,9,youden

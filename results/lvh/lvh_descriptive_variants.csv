@@ -1,0 +1,5 @@
+variant,criterion,n_positive_as_used,n_positive_variant,n_changed,n_negative_to_positive,n_positive_to_negative,source
+Sokolow-Lyon with R V5 or R V6,Sokolow-Lyon,1565,1612,47,47,0,"Peguero et al., JACC 2017 and the 12SL program; NOT ESC 2024, which specifies lead V5 only (Figure 12, p.3949)"
+"S strictly as deeper of S, S' and QS (Q only when no R or R')",Sokolow-Lyon,1565,1557,8,0,8,"descriptive only (Pauleen, 2026-11-24); the rule keeps 12SL's Max_S_Amp"
+"S strictly as deeper of S, S' and QS (Q only when no R or R')",Cornell voltage,2236,2235,1,0,1,"descriptive only (Pauleen, 2026-11-24); the rule keeps 12SL's Max_S_Amp"
+"S strictly as deeper of S, S' and QS (Q only when no R or R')",Peguero-Lo Presti,4137,4112,25,0,25,"descriptive only (Pauleen, 2026-11-24); the rule keeps 12SL's Max_S_Amp"

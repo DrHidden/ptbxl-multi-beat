@@ -1,0 +1,129 @@
+Run 2 Layer 2: sex and age band, fold 10
+Date run: 2026-11-14 12:24:25
+Script: scripts/14_layer2.py (Python 3.13.14, numpy 2.5.2, pandas 3.0.5, scikit-learn 1.9.1, joblib 1.6.0)
+Run time: 751.0 s (resample metrics 750.0 s)
+
+SETTINGS
+Models            : XGBoost (results/run2_xgboost); CNN (results/run2_cnn); XGBoost = selected classical model (results/bootstrap/layer2_selection.csv)
+Fold              : 10
+Sex               : sex, 1 = female, 0 = male; gap = women minus men
+Primary           : macro AUROC sex gap per model
+Age bands         : age_band column, ['18 to 39', '40 to 60', '61 to 75', 'over 75'] (config.AGE_BANDS); age band is per ECG, so a patient with ECGs in two bands counts in both bands' n_patients
+Resamples         : results/bootstrap/resamples_fold10.npz from 13 (10,000, default_rng(50), patients drawn within each sex); no new draws; rows = all ECGs of the drawn patients, once per draw; age-band sizes vary across resamples (not stratified by age)
+Interval          : percentile, 2.5 and 97.5 (numpy percentile, linear), over the resamples where the value is defined
+Undefined metric  : skipped in that resample only (group with no positives or no negatives; macro undefined if any class is undefined; a gap is undefined if either sex's value is); flag = skipped share > 0.05
+AUROC             : sklearn roc_auc_score; macro = unweighted mean of the 5 classes
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Status            : Only the macro AUROC sex gap (women minus men) per model is primary. All other sex and age-band results are descriptive: estimates with 95% intervals, no significance testing.
+AUPRC             : AUPRC is reported with prevalence because it depends on prevalence.
+
+CHECKS
+Step 0: results/bootstrap/layer2_selection.csv has exactly one selected candidate, XGBoost, as in config.LAYER2_MODELS (OK)
+Step 1: fold 10 predictions of XGBoost, CNN: ecg_id, patient_id, sex, age_band, NORM, MI, STTC, CD, HYP identical (values and order); age_band values within config.AGE_BANDS; every patient has one sex (OK). 2143 ECGs, 1865 patients
+Step 1: resamples results/bootstrap/resamples_fold10.npz: seed 50, fold 10, 10000 x 1865; stored patient_id and sex equal the fold 10 patients (OK)
+Step 5: whole-cohort full-fold macro AUROC of each model equals metrics_fold10.csv exactly; so do all per-class and macro AUROC and AUPRC (6 x 2 = 12 values per model, 24 in all) (OK)
+
+SEX GAP (layer2_sex_gap.csv)
+  model class metric       gap    ci_low   ci_high  n_skipped  flag  primary
+XGBoost  NORM  AUROC -0.009750 -0.026930  0.006947          0 False    False
+XGBoost  NORM  AUPRC -0.017433 -0.044510  0.008944          0 False    False
+XGBoost    MI  AUROC -0.025466 -0.046141 -0.005372          0 False    False
+XGBoost    MI  AUPRC -0.068482 -0.119315 -0.019593          0 False    False
+XGBoost  STTC  AUROC -0.025225 -0.047247 -0.003088          0 False    False
+XGBoost  STTC  AUPRC -0.011207 -0.074936  0.053346          0 False    False
+XGBoost    CD  AUROC -0.027649 -0.060481  0.004074          0 False    False
+XGBoost    CD  AUPRC -0.054553 -0.109220 -0.001389          0 False    False
+XGBoost   HYP  AUROC  0.002198 -0.035186  0.037873          0 False    False
+XGBoost   HYP  AUPRC  0.032396 -0.072840  0.136208          0 False    False
+XGBoost macro  AUROC -0.017178 -0.030936 -0.003680          0 False     True
+XGBoost macro  AUPRC -0.023856 -0.055614  0.006712          0 False    False
+    CNN  NORM  AUROC -0.008830 -0.026817  0.008452          0 False    False
+    CNN  NORM  AUPRC -0.002721 -0.035091  0.029727          0 False    False
+    CNN    MI  AUROC -0.032942 -0.056979 -0.009914          0 False    False
+    CNN    MI  AUPRC -0.079209 -0.137044 -0.023556          0 False    False
+    CNN  STTC  AUROC -0.025437 -0.048154 -0.002746          0 False    False
+    CNN  STTC  AUPRC -0.007383 -0.069882  0.057907          0 False    False
+    CNN    CD  AUROC -0.016044 -0.047032  0.014700          0 False    False
+    CNN    CD  AUPRC -0.047661 -0.107413  0.009521          0 False    False
+    CNN   HYP  AUROC -0.002438 -0.043128  0.037649          0 False    False
+    CNN   HYP  AUPRC  0.041820 -0.071220  0.148417          0 False    False
+    CNN macro  AUROC -0.017138 -0.031130 -0.003532          0 False     True
+    CNN macro  AUPRC -0.019031 -0.052680  0.012209          0 False    False
+
+BY SEX (layer2_sex.csv)
+  model class        sex  n_ecgs  n_patients  positives  prevalence    AUROC  AUROC_ci_low  AUROC_ci_high  AUROC_n_skipped  AUROC_flag    AUPRC  AUPRC_ci_low  AUPRC_ci_high  AUPRC_n_skipped  AUPRC_flag
+XGBoost  NORM 1 (female)    1038         918        443    0.426782 0.945133      0.931814       0.957093                0       False 0.924090      0.901964       0.943294                0       False
+XGBoost    MI 1 (female)    1038         918        252    0.242775 0.931454      0.913969       0.947268                0       False 0.834267      0.790251       0.872914                0       False
+XGBoost  STTC 1 (female)    1038         918        291    0.280347 0.923994      0.906736       0.939554                0       False 0.828751      0.786485       0.868817                0       False
+XGBoost    CD 1 (female)    1038         918        226    0.217726 0.908584      0.881451       0.933240                0       False 0.829011      0.781800       0.870809                0       False
+XGBoost   HYP 1 (female)    1038         918        126    0.121387 0.917937      0.889226       0.944107                0       False 0.727673      0.649671       0.799827                0       False
+XGBoost macro 1 (female)    1038         918       <NA>         NaN 0.925420      0.914408       0.935916                0       False 0.828758      0.806089       0.850954                0       False
+    CNN  NORM 1 (female)    1038         918        443    0.426782 0.943942      0.930722       0.956117                0       False 0.923895      0.902756       0.942410                0       False
+    CNN    MI 1 (female)    1038         918        252    0.242775 0.916848      0.896278       0.935382                0       False 0.808649      0.758432       0.854133                0       False
+    CNN  STTC 1 (female)    1038         918        291    0.280347 0.924086      0.906500       0.940168                0       False 0.832733      0.792299       0.870677                0       False
+    CNN    CD 1 (female)    1038         918        226    0.217726 0.917177      0.892141       0.939997                0       False 0.826403      0.777369       0.869723                0       False
+    CNN   HYP 1 (female)    1038         918        126    0.121387 0.900907      0.870567       0.928743                0       False 0.680608      0.601064       0.752198                0       False
+    CNN macro 1 (female)    1038         918       <NA>         NaN 0.920592      0.909807       0.930939                0       False 0.814458      0.791507       0.836767                0       False
+XGBoost  NORM   0 (male)    1105         947        512    0.463348 0.954884      0.943228       0.965872                0       False 0.941523      0.924001       0.957181                0       False
+XGBoost    MI   0 (male)    1105         947        297    0.268778 0.956921      0.944106       0.968373                0       False 0.902748      0.873902       0.928454                0       False
+XGBoost  STTC   0 (male)    1105         947        229    0.207240 0.949218      0.934071       0.962553                0       False 0.839958      0.790364       0.884243                0       False
+XGBoost    CD   0 (male)    1105         947        263    0.238009 0.936233      0.916331       0.954277                0       False 0.883564      0.849338       0.913495                0       False
+XGBoost   HYP   0 (male)    1105         947        135    0.122172 0.915739      0.890658       0.938259                0       False 0.695277      0.621623       0.764829                0       False
+XGBoost macro   0 (male)    1105         947       <NA>         NaN 0.942599      0.934001       0.950796                0       False 0.852614      0.831320       0.873355                0       False
+    CNN  NORM   0 (male)    1105         947        512    0.463348 0.952773      0.940432       0.964530                0       False 0.926616      0.899418       0.951522                0       False
+    CNN    MI   0 (male)    1105         947        297    0.268778 0.949791      0.936025       0.962281                0       False 0.887858      0.856224       0.916238                0       False
+    CNN  STTC   0 (male)    1105         947        229    0.207240 0.949522      0.933725       0.963809                0       False 0.840115      0.788438       0.887290                0       False
+    CNN    CD   0 (male)    1105         947        263    0.238009 0.933221      0.912797       0.951810                0       False 0.874065      0.837069       0.905949                0       False
+    CNN   HYP   0 (male)    1105         947        135    0.122172 0.903345      0.874034       0.930194                0       False 0.638789      0.557773       0.717094                0       False
+    CNN macro   0 (male)    1105         947       <NA>         NaN 0.937730      0.928656       0.946598                0       False 0.833489      0.810553       0.856160                0       False
+
+BY AGE BAND (layer2_age.csv)
+  model class age_band  n_ecgs  n_patients  positives  prevalence    AUROC  AUROC_ci_low  AUROC_ci_high  AUROC_n_skipped  AUROC_flag    AUPRC  AUPRC_ci_low  AUPRC_ci_high  AUPRC_n_skipped  AUPRC_flag
+XGBoost  NORM 18 to 39     271         255        230    0.848708 0.892895      0.841979       0.936268                0       False 0.978677      0.965158       0.989277                0       False
+XGBoost    MI 18 to 39     271         255          6    0.022140 0.991824      0.976077       1.000000               22       False 0.769481      0.365079       1.000000               22       False
+XGBoost  STTC 18 to 39     271         255         19    0.070111 0.952799      0.915573       0.982264                0       False 0.707047      0.511263       0.868533                0       False
+XGBoost    CD 18 to 39     271         255         30    0.110701 0.932089      0.870469       0.978836                0       False 0.778495      0.629695       0.902765                0       False
+XGBoost   HYP 18 to 39     271         255          9    0.033210 0.959712      0.916667       0.990930                0       False 0.524134      0.219756       0.833333                0       False
+XGBoost macro 18 to 39     271         255       <NA>         NaN 0.945864      0.923525       0.965307               22       False 0.751567      0.638181       0.850604               22       False
+    CNN  NORM 18 to 39     271         255        230    0.848708 0.856840      0.782022       0.918930                0       False 0.961278      0.929094       0.985343                0       False
+    CNN    MI 18 to 39     271         255          6    0.022140 0.988679      0.962179       1.000000               22       False 0.831169      0.486111       1.000000               22       False
+    CNN  STTC 18 to 39     271         255         19    0.070111 0.970969      0.946429       0.991477                0       False 0.774915      0.588823       0.924754                0       False
+    CNN    CD 18 to 39     271         255         30    0.110701 0.909820      0.835401       0.970096                0       False 0.773429      0.631355       0.895098                0       False
+    CNN   HYP 18 to 39     271         255          9    0.033210 0.973707      0.944656       0.995404                0       False 0.606849      0.285670       0.886433                0       False
+    CNN macro 18 to 39     271         255       <NA>         NaN 0.940003      0.915710       0.962589               22       False 0.789528      0.686300       0.880002               22       False
+XGBoost  NORM 40 to 60     679         591        407    0.599411 0.923770      0.901728       0.943496                0       False 0.938251      0.913822       0.958973                0       False
+XGBoost    MI 40 to 60     679         591        122    0.179676 0.948921      0.926484       0.967788                0       False 0.852724      0.792420       0.901873                0       False
+XGBoost  STTC 40 to 60     679         591        109    0.160530 0.954370      0.935003       0.970655                0       False 0.814960      0.739414       0.879235                0       False
+XGBoost    CD 40 to 60     679         591        109    0.160530 0.904973      0.863936       0.939826                0       False 0.791581      0.715549       0.857409                0       False
+XGBoost   HYP 40 to 60     679         591         48    0.070692 0.922279      0.888417       0.952335                0       False 0.607959      0.480973       0.727038                0       False
+XGBoost macro 40 to 60     679         591       <NA>         NaN 0.930863      0.916961       0.943853                0       False 0.801095      0.764306       0.836614                0       False
+    CNN  NORM 40 to 60     679         591        407    0.599411 0.928277      0.906719       0.947515                0       False 0.942768      0.920676       0.961277                0       False
+    CNN    MI 40 to 60     679         591        122    0.179676 0.948995      0.928175       0.966769                0       False 0.852381      0.793200       0.901404                0       False
+    CNN  STTC 40 to 60     679         591        109    0.160530 0.948302      0.924173       0.968744                0       False 0.811277      0.731670       0.881168                0       False
+    CNN    CD 40 to 60     679         591        109    0.160530 0.906985      0.865689       0.942882                0       False 0.793613      0.719009       0.858775                0       False
+    CNN   HYP 40 to 60     679         591         48    0.070692 0.880217      0.818028       0.933581                0       False 0.532050      0.393612       0.665398                0       False
+    CNN macro 40 to 60     679         591       <NA>         NaN 0.922555      0.904403       0.938731                0       False 0.786418      0.747719       0.823974                0       False
+XGBoost  NORM 61 to 75     708         621        262    0.370056 0.945752      0.929714       0.960568                0       False 0.901684      0.866898       0.931454                0       False
+XGBoost    MI 61 to 75     708         621        203    0.286723 0.928528      0.906422       0.948030                0       False 0.868287      0.826545       0.904605                0       False
+XGBoost  STTC 61 to 75     708         621        193    0.272599 0.938981      0.919185       0.956419                0       False 0.850552      0.799109       0.896364                0       False
+XGBoost    CD 61 to 75     708         621        159    0.224576 0.922397      0.892462       0.949868                0       False 0.863575      0.813399       0.907027                0       False
+XGBoost   HYP 61 to 75     708         621        118    0.166667 0.909595      0.878006       0.937722                0       False 0.761419      0.685082       0.827116                0       False
+XGBoost macro 61 to 75     708         621       <NA>         NaN 0.929051      0.916428       0.940958                0       False 0.849103      0.825064       0.872276                0       False
+    CNN  NORM 61 to 75     708         621        262    0.370056 0.937168      0.919520       0.953249                0       False 0.881413      0.841788       0.916315                0       False
+    CNN    MI 61 to 75     708         621        203    0.286723 0.912257      0.886272       0.935902                0       False 0.852412      0.808703       0.891113                0       False
+    CNN  STTC 61 to 75     708         621        193    0.272599 0.928839      0.906648       0.948925                0       False 0.835621      0.782503       0.884260                0       False
+    CNN    CD 61 to 75     708         621        159    0.224576 0.929729      0.902685       0.953118                0       False 0.853304      0.799711       0.898769                0       False
+    CNN   HYP 61 to 75     708         621        118    0.166667 0.902959      0.871499       0.930649                0       False 0.712790      0.631653       0.786971                0       False
+    CNN macro 61 to 75     708         621       <NA>         NaN 0.922191      0.910099       0.933820                0       False 0.827108      0.802855       0.850718                0       False
+XGBoost  NORM  over 75     485         403         56    0.115464 0.942807      0.917489       0.964826                0       False 0.664768      0.540513       0.784569                0       False
+XGBoost    MI  over 75     485         403        218    0.449485 0.908944      0.881591       0.933078                0       False 0.889207      0.850017       0.922109                0       False
+XGBoost  STTC  over 75     485         403        199    0.410309 0.875813      0.842542       0.906281                0       False 0.841300      0.789403       0.886214                0       False
+XGBoost    CD  over 75     485         403        191    0.393814 0.905617      0.872434       0.935089                0       False 0.897719      0.860074       0.929490                0       False
+XGBoost   HYP  over 75     485         403         86    0.177320 0.891356      0.847166       0.929700                0       False 0.734791      0.644175       0.817957                0       False
+XGBoost macro  over 75     485         403       <NA>         NaN 0.904907      0.888339       0.920630                0       False 0.805557      0.769983       0.842044                0       False
+    CNN  NORM  over 75     485         403         56    0.115464 0.941225      0.911283       0.966119                0       False 0.723952      0.609319       0.824047                0       False
+    CNN    MI  over 75     485         403        218    0.449485 0.886730      0.855789       0.914606                0       False 0.858504      0.808204       0.900199                0       False
+    CNN  STTC  over 75     485         403        199    0.410309 0.893067      0.862172       0.921040                0       False 0.855268      0.803577       0.899364                0       False
+    CNN    CD  over 75     485         403        191    0.393814 0.910389      0.879240       0.938333                0       False 0.894619      0.854480       0.928319                0       False
+    CNN   HYP  over 75     485         403         86    0.177320 0.861951      0.814337       0.905080                0       False 0.680310      0.582745       0.768144                0       False
+    CNN macro  over 75     485         403       <NA>         NaN 0.898673      0.881765       0.915379                0       False 0.802531      0.767995       0.837400                0       False

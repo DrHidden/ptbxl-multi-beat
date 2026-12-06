@@ -1,0 +1,17 @@
+roc_LASSO_fold10.png
+Written: 2026-11-10 14:07:22 by scripts/07_combined_curves.py
+
+WHAT IT IS
+LASSO, fold 10: ROC curves of the 5 superclasses on one plot, colours {'NORM': '#2a78d6', 'MI': '#eb6834', 'STTC': '#1baf7a', 'CD': '#eda100', 'HYP': '#e87ba4'}. Grey dashed diagonal = chance. Legend '<class> (AUROC x.xxx)'; title macro AUROC = unweighted mean of the 5 class AUROCs. No macro-averaged curve.
+
+SOURCE
+results/run2_lasso/fold10_predictions.csv
+results/run2_lasso/metrics_fold10.csv
+
+CHECK (values behind every printed number vs metrics_fold10.csv, full precision)
+LASSO NORM AUROC: computed 0.9307904525182011, metrics_fold10.csv 0.9307904525182011, printed 0.931, equal
+LASSO MI AUROC: computed 0.9133636382335396, metrics_fold10.csv 0.9133636382335396, printed 0.913, equal
+LASSO STTC AUROC: computed 0.9147933551353145, metrics_fold10.csv 0.9147933551353145, printed 0.915, equal
+LASSO CD AUROC: computed 0.9082079015239749, metrics_fold10.csv 0.9082079015239749, printed 0.908, equal
+LASSO HYP AUROC: computed 0.8799557005061055, metrics_fold10.csv 0.8799557005061055, printed 0.880, equal
+LASSO macro AUROC: computed 0.9094222095834272, metrics_fold10.csv 0.9094222095834272, printed 0.909, equal

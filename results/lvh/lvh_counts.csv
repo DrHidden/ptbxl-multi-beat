@@ -1,0 +1,43 @@
+step,fold,sex_code,sex,n_ecgs,n_patients
+1 run2 cohort,1,0,male,1110,949
+1 run2 cohort,1,1,female,1018,894
+1 run2 cohort,2,0,male,1093,914
+1 run2 cohort,2,1,female,1029,895
+1 run2 cohort,3,0,male,1111,958
+1 run2 cohort,3,1,female,1025,892
+1 run2 cohort,4,0,male,1113,955
+1 run2 cohort,4,1,female,1004,890
+1 run2 cohort,5,0,male,1102,941
+1 run2 cohort,5,1,female,1018,910
+1 run2 cohort,6,0,male,1086,917
+1 run2 cohort,6,1,female,1018,926
+1 run2 cohort,7,0,male,1108,939
+1 run2 cohort,7,1,female,1008,891
+1 run2 cohort,8,0,male,1100,929
+1 run2 cohort,8,1,female,1015,911
+1 run2 cohort,9,0,male,1109,985
+1 run2 cohort,9,1,female,1026,922
+1 run2 cohort,10,0,male,1105,947
+1 run2 cohort,10,1,female,1038,918
+2 after LBBB/RBBB/WPW exclusion,1,0,male,1015,877
+2 after LBBB/RBBB/WPW exclusion,1,1,female,967,857
+2 after LBBB/RBBB/WPW exclusion,2,0,male,1011,841
+2 after LBBB/RBBB/WPW exclusion,2,1,female,972,849
+2 after LBBB/RBBB/WPW exclusion,3,0,male,1014,880
+2 after LBBB/RBBB/WPW exclusion,3,1,female,978,855
+2 after LBBB/RBBB/WPW exclusion,4,0,male,1010,875
+2 after LBBB/RBBB/WPW exclusion,4,1,female,966,857
+2 after LBBB/RBBB/WPW exclusion,5,0,male,1018,875
+2 after LBBB/RBBB/WPW exclusion,5,1,female,967,869
+2 after LBBB/RBBB/WPW exclusion,6,0,male,989,851
+2 after LBBB/RBBB/WPW exclusion,6,1,female,969,882
+2 after LBBB/RBBB/WPW exclusion,7,0,male,1010,862
+2 after LBBB/RBBB/WPW exclusion,7,1,female,960,855
+2 after LBBB/RBBB/WPW exclusion,8,0,male,1011,862
+2 after LBBB/RBBB/WPW exclusion,8,1,female,964,868
+2 after LBBB/RBBB/WPW exclusion,9,0,male,1030,920
+2 after LBBB/RBBB/WPW exclusion,9,1,female,963,868
+2 after LBBB/RBBB/WPW exclusion,10,0,male,1028,888
+2 after LBBB/RBBB/WPW exclusion,10,1,female,975,868
+3 fold 10 evaluation set,10,0,male,943,823
+3 fold 10 evaluation set,10,1,female,899,802

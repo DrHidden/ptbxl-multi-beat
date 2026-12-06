@@ -1,0 +1,17 @@
+roc_Baseline_fold10.png
+Written: 2026-11-10 14:07:21 by scripts/07_combined_curves.py
+
+WHAT IT IS
+Baseline, fold 10: ROC curves of the 5 superclasses on one plot, colours {'NORM': '#2a78d6', 'MI': '#eb6834', 'STTC': '#1baf7a', 'CD': '#eda100', 'HYP': '#e87ba4'}. Grey dashed diagonal = chance. Legend '<class> (AUROC x.xxx)'; title macro AUROC = unweighted mean of the 5 class AUROCs. No macro-averaged curve.
+
+SOURCE
+results/run2_baseline/fold10_predictions.csv
+results/run2_baseline/metrics_fold10.csv
+
+CHECK (values behind every printed number vs metrics_fold10.csv, full precision)
+Baseline NORM AUROC: computed 0.7610458864385565, metrics_fold10.csv 0.7610458864385565, printed 0.761, equal
+Baseline MI AUROC: computed 0.6904077905990817, metrics_fold10.csv 0.6904077905990817, printed 0.690, equal
+Baseline STTC AUROC: computed 0.6081034646191763, metrics_fold10.csv 0.6081034646191763, printed 0.608, equal
+Baseline CD AUROC: computed 0.8006283336177031, metrics_fold10.csv 0.8006283336177031, printed 0.801, equal
+Baseline HYP AUROC: computed 0.6303435246599158, metrics_fold10.csv 0.6303435246599158, printed 0.630, equal
+Baseline macro AUROC: computed 0.6981057999868867, metrics_fold10.csv 0.6981057999868867, printed 0.698, equal

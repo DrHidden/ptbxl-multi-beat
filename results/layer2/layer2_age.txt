@@ -1,0 +1,18 @@
+layer2_age.csv: AUROC and AUPRC by age band, fold 10, with 95% patient-level bootstrap intervals
+Date run: 2026-11-14 12:24:25
+Script: scripts/14_layer2.py (Python 3.13.14, numpy 2.5.2, pandas 3.0.5, scikit-learn 1.9.1, joblib 1.6.0)
+Only the macro AUROC sex gap (women minus men) per model is primary. All other sex and age-band results are descriptive: estimates with 95% intervals, no significance testing.
+AUPRC is reported with prevalence because it depends on prevalence.
+Columns           : model; class (5 superclasses and macro); age_band; n_ecgs; n_patients; positives and prevalence (positives / n_ecgs; empty for macro); for AUROC and AUPRC: estimate (full fold), _ci_low, _ci_high, _n_skipped (resamples where undefined), _flag (skipped share > 0.05)
+Models            : XGBoost (results/run2_xgboost); CNN (results/run2_cnn); XGBoost = selected classical model (results/bootstrap/layer2_selection.csv)
+Fold              : 10
+Sex               : sex, 1 = female, 0 = male; gap = women minus men
+Primary           : macro AUROC sex gap per model
+Age bands         : age_band column, ['18 to 39', '40 to 60', '61 to 75', 'over 75'] (config.AGE_BANDS); age band is per ECG, so a patient with ECGs in two bands counts in both bands' n_patients
+Resamples         : results/bootstrap/resamples_fold10.npz from 13 (10,000, default_rng(50), patients drawn within each sex); no new draws; rows = all ECGs of the drawn patients, once per draw; age-band sizes vary across resamples (not stratified by age)
+Interval          : percentile, 2.5 and 97.5 (numpy percentile, linear), over the resamples where the value is defined
+Undefined metric  : skipped in that resample only (group with no positives or no negatives; macro undefined if any class is undefined; a gap is undefined if either sex's value is); flag = skipped share > 0.05
+AUROC             : sklearn roc_auc_score; macro = unweighted mean of the 5 classes
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Status            : Only the macro AUROC sex gap (women minus men) per model is primary. All other sex and age-band results are descriptive: estimates with 95% intervals, no significance testing.
+AUPRC             : AUPRC is reported with prevalence because it depends on prevalence.

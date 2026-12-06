@@ -1,0 +1,57 @@
+stratum_kind,stratum,source,measure,estimate,ci_low,ci_high,n_skipped,flag_unreliable
+sex gap,female minus male,Sokolow-Lyon,fn_proportion,-0.0007463800567248935,-0.15983200278316917,0.1608805151886844,0,False
+age band difference,40 to 60 minus 18 to 39,Sokolow-Lyon,fn_proportion,0.08333333333333337,-0.42180451127819546,0.5909090909090909,22,False
+age band difference,61 to 75 minus 18 to 39,Sokolow-Lyon,fn_proportion,-0.06164383561643838,-0.564340363937138,0.4344460739332761,22,False
+age band difference,over 75 minus 18 to 39,Sokolow-Lyon,fn_proportion,0.024590163934426257,-0.465922186461794,0.5230769230769231,22,False
+sex gap,female minus male,Sokolow-Lyon,fp_proportion,-0.009161038724787955,-0.02805861885224751,0.0095775319528525,0,False
+age band difference,40 to 60 minus 18 to 39,Sokolow-Lyon,fp_proportion,-0.027817835046750707,-0.057483218046834116,-0.0009847792145973398,0,False
+age band difference,61 to 75 minus 18 to 39,Sokolow-Lyon,fp_proportion,0.003446796550244831,-0.030599762232313286,0.035320674490325714,0,False
+age band difference,over 75 minus 18 to 39,Sokolow-Lyon,fp_proportion,-0.01538292361077171,-0.04999053098547692,0.018287766954030015,0,False
+sex gap,female minus male,R in aVL,fn_proportion,-0.18719211822660098,-0.3367103235747304,-0.035180533823606114,0,False
+age band difference,40 to 60 minus 18 to 39,R in aVL,fn_proportion,0.16666666666666674,-0.24,0.6666666666666666,22,False
+age band difference,61 to 75 minus 18 to 39,R in aVL,fn_proportion,0.004566210045662156,-0.38260837018610655,0.4880528846153836,22,False
+age band difference,over 75 minus 18 to 39,R in aVL,fn_proportion,-0.060109289617486295,-0.453125,0.43636363636363634,22,False
+sex gap,female minus male,R in aVL,fp_proportion,0.028503535939240966,0.00643999646337697,0.05179106711802962,0,False
+age band difference,40 to 60 minus 18 to 39,R in aVL,fp_proportion,0.035725915243987535,0.01763621022455166,0.054196049277824974,0,False
+age band difference,61 to 75 minus 18 to 39,R in aVL,fp_proportion,0.07659876625393866,0.05197481022048767,0.10216110019646366,0,False
+age band difference,over 75 minus 18 to 39,R in aVL,fp_proportion,0.084746591075705,0.052467437879176945,0.11858974358974358,0,False
+sex gap,female minus male,Cornell voltage,fn_proportion,-0.43095984475294824,-0.5678585752482811,-0.2845244354698872,0,False
+age band difference,40 to 60 minus 18 to 39,Cornell voltage,fn_proportion,0.04166666666666663,-0.23076923076923073,0.4565217391304348,22,False
+age band difference,61 to 75 minus 18 to 39,Cornell voltage,fn_proportion,-0.2168949771689498,-0.4736842105263158,0.198487382072027,22,False
+age band difference,over 75 minus 18 to 39,Cornell voltage,fn_proportion,-0.4398907103825137,-0.7096774193548387,-0.020000000000000018,22,False
+sex gap,female minus male,Cornell voltage,fp_proportion,0.11332344179912227,0.08499495337961763,0.1425055502143472,0,False
+age band difference,40 to 60 minus 18 to 39,Cornell voltage,fp_proportion,-0.0024654602967855987,-0.03171708798138182,0.024907195613370472,0,False
+age band difference,61 to 75 minus 18 to 39,Cornell voltage,fp_proportion,0.06675394606429089,0.030894558047986388,0.10254145338181579,0,False
+age band difference,over 75 minus 18 to 39,Cornell voltage,fp_proportion,0.16392160695958163,0.11118784773797236,0.21963613113604763,0,False
+sex gap,female minus male,Peguero-Lo Presti,fn_proportion,-0.26899537244364835,-0.4152609540530342,-0.1154469077434194,0,False
+age band difference,40 to 60 minus 18 to 39,Peguero-Lo Presti,fn_proportion,-0.125,-0.5647435897435897,0.3816602999434067,22,False
+age band difference,61 to 75 minus 18 to 39,Peguero-Lo Presti,fn_proportion,-0.2146118721461187,-0.5998460144927537,0.2685434090003967,22,False
+age band difference,over 75 minus 18 to 39,Peguero-Lo Presti,fn_proportion,-0.4043715846994535,-0.7916666666666666,0.07883735979292464,22,False
+sex gap,female minus male,Peguero-Lo Presti,fp_proportion,0.05056904745662505,0.011638037685676722,0.0874557944905301,0,False
+age band difference,40 to 60 minus 18 to 39,Peguero-Lo Presti,fp_proportion,-0.04516909336186446,-0.0989547398378866,0.00741615873981815,0,False
+age band difference,61 to 75 minus 18 to 39,Peguero-Lo Presti,fp_proportion,0.0122856846994778,-0.04583929266536739,0.06814534900784101,0,False
+age band difference,over 75 minus 18 to 39,Peguero-Lo Presti,fp_proportion,0.12859830897805583,0.058498329035168606,0.2003651165528276,0,False
+sex gap,female minus male,12SL,fn_proportion,-0.06821913718465444,-0.22456233193376426,0.08389260746690472,0,False
+age band difference,40 to 60 minus 18 to 39,12SL,fn_proportion,0.04166666666666674,-0.375,0.55,22,False
+age band difference,61 to 75 minus 18 to 39,12SL,fn_proportion,-0.13242009132420085,-0.5203150684931507,0.3493145161290305,22,False
+age band difference,over 75 minus 18 to 39,12SL,fn_proportion,-0.1912568306010929,-0.5772345612134344,0.3,22,False
+sex gap,female minus male,12SL,fp_proportion,0.012696977965754827,-0.00014084235726362848,0.026262102307470205,0,False
+age band difference,40 to 60 minus 18 to 39,12SL,fp_proportion,0.0,0.0,0.0,0,False
+age band difference,61 to 75 minus 18 to 39,12SL,fp_proportion,0.034482758620689655,0.01972386587771203,0.05075187969924812,0,False
+age band difference,over 75 minus 18 to 39,12SL,fp_proportion,0.04430379746835443,0.023101121351328215,0.06826097555805226,0,False
+sex gap,female minus male,XGBoost,fn_proportion,-0.11897298104194656,-0.22338024527186764,-0.013020444371656332,0,False
+age band difference,40 to 60 minus 18 to 39,XGBoost,fn_proportion,-0.33333333333333337,-0.8474941724941725,0.17199507389162455,22,False
+age band difference,61 to 75 minus 18 to 39,XGBoost,fn_proportion,-0.3767123287671233,-0.8773988542785536,0.12,22,False
+age band difference,over 75 minus 18 to 39,XGBoost,fn_proportion,-0.4180327868852459,-0.9189351547070441,0.08163265306122448,22,False
+sex gap,female minus male,XGBoost,fp_proportion,0.001625849876071589,-0.02817968686168354,0.03237292321364368,0,False
+age band difference,40 to 60 minus 18 to 39,XGBoost,fp_proportion,0.0057217286132948825,-0.02434659665153241,0.0341338752829406,0,False
+age band difference,61 to 75 minus 18 to 39,XGBoost,fp_proportion,0.09737570082397667,0.05737638284158652,0.1361279670294997,0,False
+age band difference,over 75 minus 18 to 39,XGBoost,fp_proportion,0.12841503347832461,0.07760848905497149,0.18114920213283336,0,False
+sex gap,female minus male,CNN,fn_proportion,-0.13494551425585907,-0.22988603709508884,-0.04727927873139437,0,False
+age band difference,40 to 60 minus 18 to 39,CNN,fn_proportion,-0.33333333333333337,-0.84,0.16,22,False
+age band difference,61 to 75 minus 18 to 39,CNN,fn_proportion,-0.4041095890410959,-0.9080491407089152,0.08974358974358974,22,False
+age band difference,over 75 minus 18 to 39,CNN,fn_proportion,-0.4672131147540984,-0.967741935483871,0.03076923076923077,22,False
+sex gap,female minus male,CNN,fp_proportion,0.005411919867203324,-0.028658052723401245,0.0392176341138326,0,False
+age band difference,40 to 60 minus 18 to 39,CNN,fp_proportion,0.018700283760524725,-0.019753254171615556,0.05593125061505671,0,False
+age band difference,61 to 75 minus 18 to 39,CNN,fp_proportion,0.0933667657805589,0.04851143362448293,0.1371643765635783,0,False
+age band difference,over 75 minus 18 to 39,CNN,fp_proportion,0.1717047065148331,0.1121792391045487,0.23240153476087572,0,False

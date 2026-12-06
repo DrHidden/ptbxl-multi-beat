@@ -1,0 +1,13 @@
+reader,code,n_ecgs
+cardiologist,CLBBB,536
+cardiologist,CRBBB,540
+cardiologist,WPW,73
+12SL,LBBB,558
+12SL,RBBB,709
+12SL,WPW,31
+12SL,WPWA,9
+12SL,WPWB,4
+cardiologist,any,1149
+12SL,any,1311
+both,any,1041
+union,excluded,1419

@@ -1,0 +1,22 @@
+pr_LASSO_fold10.png
+Written: 2026-11-10 14:07:22 by scripts/07_combined_curves.py
+
+WHAT IT IS
+LASSO, fold 10: precision-recall curves (step) of the 5 superclasses on one plot, colours {'NORM': '#2a78d6', 'MI': '#eb6834', 'STTC': '#1baf7a', 'CD': '#eda100', 'HYP': '#e87ba4'}. Legend '<class> (AUPRC x.xxx, prevalence x.xxx)'; AUPRC = sklearn average_precision_score; prevalence = positives / n; title macro AUPRC = unweighted mean of the 5 class AUPRCs. No no-skill lines.
+
+SOURCE
+results/run2_lasso/fold10_predictions.csv
+results/run2_lasso/metrics_fold10.csv
+
+CHECK (values behind every printed number vs metrics_fold10.csv, full precision)
+LASSO NORM AUPRC: computed 0.8930397204291433, metrics_fold10.csv 0.8930397204291433, printed 0.893, equal
+LASSO NORM prevalence: computed 0.4456369575361643, positives/n in metrics_fold10.csv 0.4456369575361643, printed 0.446, equal
+LASSO MI AUPRC: computed 0.8038779474679529, metrics_fold10.csv 0.8038779474679529, printed 0.804, equal
+LASSO MI prevalence: computed 0.25618292113859076, positives/n in metrics_fold10.csv 0.25618292113859076, printed 0.256, equal
+LASSO STTC AUPRC: computed 0.7433823358623247, metrics_fold10.csv 0.7433823358623247, printed 0.743, equal
+LASSO STTC prevalence: computed 0.24265048996733551, positives/n in metrics_fold10.csv 0.24265048996733551, printed 0.243, equal
+LASSO CD AUPRC: computed 0.8359212917869507, metrics_fold10.csv 0.8359212917869507, printed 0.836, equal
+LASSO CD prevalence: computed 0.2281847876808213, positives/n in metrics_fold10.csv 0.2281847876808213, printed 0.228, equal
+LASSO HYP AUPRC: computed 0.6030242996351644, metrics_fold10.csv 0.6030242996351644, printed 0.603, equal
+LASSO HYP prevalence: computed 0.12179188054129725, positives/n in metrics_fold10.csv 0.12179188054129725, printed 0.122, equal
+LASSO macro AUPRC: computed 0.7758491190363073, metrics_fold10.csv 0.7758491190363073, printed 0.776, equal

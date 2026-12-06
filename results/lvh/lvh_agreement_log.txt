@@ -1,0 +1,14 @@
+scripts/18_lvh_agreement.py
+Started 2026-11-24 15:13:04
+
+Step 1: fold 10 evaluation set: 1842 ECGs, 1625 patients, 164 cardiologist-positive (prevalence 0.0890)
+  XGBoost: threshold 0.401281 from fold 9, 309 of 1842 called positive
+  CNN: threshold 0.449995 from fold 9, 372 of 1842 called positive
+Step 2: drew 10000 x 1625 patient resamples (seed 50, sex-stratified: male 823, female 802); saved results/lvh/resamples_lvh_fold10.npz
+Step 3: one bootstrap pass over 10000 resamples in 273.5 s
+Step 4: 56 gap rows and 42 source-pair rows
+Step 5: 12SL component rates over 7 strata x 4 fired criteria
+Step 6: 12SL sex gap on all ages and on age >= 35
+
+Step 7: wrote 7 aggregate tables with notes; 0 interval(s) flagged above LVH_BOOT_SKIP_FLAG = 0.05
+Finished 2026-11-24 15:17:48 (284.3 s)

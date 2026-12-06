@@ -1,0 +1,22 @@
+pr_CNN_fold10.png
+Written: 2026-11-12 12:14:49 by scripts/07_combined_curves.py
+
+WHAT IT IS
+CNN, fold 10: precision-recall curves (step) of the 5 superclasses on one plot, colours {'NORM': '#2a78d6', 'MI': '#eb6834', 'STTC': '#1baf7a', 'CD': '#eda100', 'HYP': '#e87ba4'}. Legend '<class> (AUPRC x.xxx, prevalence x.xxx)'; AUPRC = sklearn average_precision_score; prevalence = positives / n; title macro AUPRC = unweighted mean of the 5 class AUPRCs. No no-skill lines.
+
+SOURCE
+results/run2_cnn/fold10_predictions.csv
+results/run2_cnn/metrics_fold10.csv
+
+CHECK (values behind every printed number vs metrics_fold10.csv, full precision)
+CNN NORM AUPRC: computed 0.9265663977546806, metrics_fold10.csv 0.9265663977546806, printed 0.927, equal
+CNN NORM prevalence: computed 0.4456369575361643, positives/n in metrics_fold10.csv 0.4456369575361643, printed 0.446, equal
+CNN MI AUPRC: computed 0.8527290412358844, metrics_fold10.csv 0.8527290412358844, printed 0.853, equal
+CNN MI prevalence: computed 0.25618292113859076, positives/n in metrics_fold10.csv 0.25618292113859076, printed 0.256, equal
+CNN STTC AUPRC: computed 0.8354026882057093, metrics_fold10.csv 0.8354026882057093, printed 0.835, equal
+CNN STTC prevalence: computed 0.24265048996733551, positives/n in metrics_fold10.csv 0.24265048996733551, printed 0.243, equal
+CNN CD AUPRC: computed 0.8513565456331035, metrics_fold10.csv 0.8513565456331035, printed 0.851, equal
+CNN CD prevalence: computed 0.2281847876808213, positives/n in metrics_fold10.csv 0.2281847876808213, printed 0.228, equal
+CNN HYP AUPRC: computed 0.6583045390865336, metrics_fold10.csv 0.6583045390865336, printed 0.658, equal
+CNN HYP prevalence: computed 0.12179188054129725, positives/n in metrics_fold10.csv 0.12179188054129725, printed 0.122, equal
+CNN macro AUPRC: computed 0.8248718423831823, metrics_fold10.csv 0.8248718423831823, printed 0.825, equal

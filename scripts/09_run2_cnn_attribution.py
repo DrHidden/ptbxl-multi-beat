@@ -259,7 +259,7 @@ def q(v):
 # ---------------------------------------------------------------- 3. notes and plots
 def settings_lines():
     return [
-        f"Model             : {cfg.CNN2_MODEL_PT} (frozen; source checked)",
+        f"Model             : {cfg.repo_path(cfg.CNN2_MODEL_PT)} (frozen; source checked)",
         f"Fold              : {cfg.ATTR_FOLD}; windows of {W} samples, stride {cfg.WINDOW_STRIDE}; explained window = "
         f"the one with the maximum sigmoid output for that class (first on ties)",
         f"Target            : {cfg.ATTR_TARGET} of the class",
@@ -373,7 +373,7 @@ def main():
     if list(saved.get("train_ecg_ids", [])) != train_ids or saved.get("n_train") != len(train_ids):
         fail("Stored training ecg_ids differ from folds 1 to 8 of run2.csv")
     mean, sd = saved["scaler_mean"], saved["scaler_sd"]
-    checks.append(f"Model source: {cfg.CNN2_MODEL_PT}; stored script 08_run2_cnn.py; stored training ecg_ids equal "
+    checks.append(f"Model source: {cfg.repo_path(cfg.CNN2_MODEL_PT)}; stored script 08_run2_cnn.py; stored training ecg_ids equal "
                   f"folds {cfg.TRAIN_FOLDS} of run2.csv (n_train {saved['n_train']}); stored mean {mean!r}, SD {sd!r} used")
     checks.append(cnn.source_guard(cfg.CNN2_MODEL_PT, saved, cnn.fold_frame(df, cfg.TRAIN_FOLDS)))
     model = run1.FcnWang(cfg.CNN_LEADS, K)
@@ -606,7 +606,7 @@ def main():
     cols_imp = ["class", "lead", "mean_share", "sd_share", "n", "n_zero_map"]
     lines = ["Run 2, Model 3: CNN attribution (Guided Grad-CAM abs, integrated gradients)",
              f"Date run: {started:%Y-%m-%d %H:%M:%S}",
-             f"Script: {SCRIPT} (Python {platform.python_version()} at {sys.executable}, torch {torch.__version__}, "
+             f"Script: {SCRIPT} (Python {platform.python_version()} at {cfg.repo_path(sys.executable)}, torch {torch.__version__}, "
              f"threads {torch.get_num_threads()}, numpy {np.__version__}, pandas {pd.__version__}, scipy {scipy.__version__})",
              "", "SETTINGS"] + settings_lines() + ["", "CHECKS"] + checks + [
              f"Grad-CAM layer output length: {tlen_seen} samples; resized to {W} by linear interpolation"

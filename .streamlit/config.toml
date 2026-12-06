@@ -1,0 +1,15 @@
+# Streamlit settings for the Layer 3 case-gallery app (app/app.py).
+# Read by Streamlit from the working directory, so this applies when the app is started from the
+# repository root, which is how every script in this project is run.
+
+[browser]
+# Off by default this would be on, and Streamlit would send anonymous usage statistics over the
+# network. No ECG data is involved, but this project does not talk to the network at all: the app
+# reads the local PTB-XL copy and nothing else. Turning it off here makes the plain
+# `streamlit run app/app.py` command safe, not just the one with the flag.
+gatherUsageStats = false
+
+[server]
+# Only accept connections from this machine. The app is a local demonstration; it is not served to
+# anyone else, and deployment is Pauleen's decision.
+address = "127.0.0.1"

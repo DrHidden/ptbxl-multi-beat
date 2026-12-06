@@ -1,0 +1,4 @@
+candidate,fold9_macro_auroc,difference_from_best,ci_low,ci_high,n_skipped,flag,includes_zero,selected
+Baseline,0.7060492061440649,-0.228507999478062,-0.2438084880512401,-0.2138410079025607,0,False,False,False
+LASSO,0.9090746800999243,-0.025482525522202537,-0.02994817182549076,-0.021010918535814858,0,False,False,False
+XGBoost,0.9345572056221269,0.0,0.0,0.0,0,False,True,True

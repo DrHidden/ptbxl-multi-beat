@@ -1,5 +1,4 @@
 fold10_predictions.csv
-Written: 2026-11-08 22:48:04 by scripts/04_run2_lasso.py
 
 WHAT IT IS
 Fold 10 (test) predicted probabilities, evaluated once, one row per ECG: ecg_id, patient_id, sex (0 = male, 1 = female), age_band, the 5 true labels, prob_<superclass>.
@@ -29,4 +28,4 @@ Seed              : 50 (random_state of every fit)
 Parallel jobs     : 5
 Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
 AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
-Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv
+Cohort file       : data/cleaned/run2.csv

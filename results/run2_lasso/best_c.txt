@@ -1,5 +1,4 @@
 best_c.csv
-Written: 2026-11-08 22:24:43 by scripts/04_run2_lasso.py
 
 WHAT IT IS
 Best C per superclass: highest mean CV AUROC over the 8 splits; exact ties take the smallest C (n_C_tied = number of C values at the maximum). C_index is the 1-based position in the grid (1 to 30). n_nonzero_final: non-zero coefficients (of 776) in the final model refitted on folds [1, 2, 3, 4, 5, 6, 7, 8]; final_n_iter: its saga iterations.
@@ -23,4 +22,4 @@ Seed              : 50 (random_state of every fit)
 Parallel jobs     : 5
 Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
 AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
-Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv
+Cohort file       : data/cleaned/run2.csv

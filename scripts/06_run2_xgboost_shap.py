@@ -77,7 +77,7 @@ def fail(msg):
 # ---------------------------------------------------------------- 1. notes and text
 def settings_lines():
     return [
-        f"Models            : {cfg.XGB_MODELS_DIR}\\xgb_<class>.json (frozen, from 05_run2_xgboost.py), classes {cfg.OUTCOMES}",
+        f"Models            : {cfg.repo_path(cfg.XGB_MODELS_DIR)}/xgb_<class>.json (frozen, from 05_run2_xgboost.py), classes {cfg.OUTCOMES}",
         f"Fold              : {cfg.SHAP_FOLD} (SHAP_FOLD = TEST_FOLD)",
         f"Inputs            : config.XGB_INPUTS = FEATURES_DISTINCT, {len(INPUTS)} columns, same order as training",
         f"Method            : exact TreeSHAP, booster.predict(DMatrix, pred_contribs=True, "
@@ -85,10 +85,10 @@ def settings_lines():
         f"Scale             : {cfg.SHAP_SCALE} (SHAP values + bias = output_margin)",
         f"Additivity tol    : {cfg.SHAP_ADDITIVITY_TOL!r} absolute",
         f"Top N             : {N}; ties -> earlier feature in FEATURES_DISTINCT order",
-        f"LASSO importance  : |coefficient| from {LASSO_COEF_CSV}, each DUPLICATES pair (dropped, kept) "
+        f"LASSO importance  : |coefficient| from {cfg.repo_path(LASSO_COEF_CSV)}, each DUPLICATES pair (dropped, kept) "
         f"merged as |coef_dropped + coef_kept| under the kept name (772 names)",
         f"Spearman          : scipy.stats.spearmanr (average ranks for ties), mean |SHAP| vs LASSO |coefficient|",
-        f"Cohort file       : {cfg.RUN2_COHORT_CSV}",
+        f"Cohort file       : {cfg.repo_path(cfg.RUN2_COHORT_CSV)}",
     ]
 
 
@@ -366,7 +366,7 @@ def main():
     # Report.
     lines = ["Run 2, Model 2: XGBoost SHAP (exact TreeSHAP, frozen models)",
              f"Date run: {started:%Y-%m-%d %H:%M:%S}",
-             f"Script: {SCRIPT} (Python {platform.python_version()} at {sys.executable}, xgboost {xgb.__version__}, "
+             f"Script: {SCRIPT} (Python {platform.python_version()} at {cfg.repo_path(sys.executable)}, xgboost {xgb.__version__}, "
              f"pandas {pd.__version__}, numpy {np.__version__}, scipy {scipy.__version__}, matplotlib {matplotlib.__version__})",
              "", "SETTINGS"] + settings_lines() + [
              "", "CHECKS",

@@ -9,3 +9,5 @@ xgboost==3.4.1
 # Python 3.13.14
 scipy==1.18.1
 joblib==1.6.0
+# statsmodels: GEE discordance models in the LVH agreement analysis (19_lvh_gee_sensitivity.py)
+statsmodels==0.15.0

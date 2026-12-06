@@ -601,7 +601,7 @@ def settings_lines():
         f"Seed              : {cfg.SEED} (search sampling and random_state of every fit)",
         f"Folds             : train {cfg.TRAIN_FOLDS}, validation {cfg.VALIDATION_FOLD}, test {cfg.TEST_FOLD}",
         f"AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes",
-        f"Cohort file       : {cfg.RUN2_COHORT_CSV}",
+        f"Cohort file       : {cfg.repo_path(cfg.RUN2_COHORT_CSV)}",
     ]
 
 
@@ -629,7 +629,7 @@ def header_lines(started, mode):
     return ["Run 2, Model 2: XGBoost",
             f"Mode: {mode}",
             f"Date run: {started:%Y-%m-%d %H:%M:%S}",
-            f"Script: scripts/05_run2_xgboost.py (Python {platform.python_version()} at {sys.executable}, "
+            f"Script: scripts/05_run2_xgboost.py (Python {platform.python_version()} at {cfg.repo_path(sys.executable)}, "
             f"xgboost {xgb.__version__}, scikit-learn {sklearn.__version__}, pandas {pd.__version__}, "
             f"numpy {np.__version__}, joblib {joblib.__version__})"]
 

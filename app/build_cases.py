@@ -1,0 +1,696 @@
+#!/usr/bin/env python3
+"""Layer 3: pick the eight ECGs the case viewer shows (app/app.py).
+
+Purpose : draw one fold 10 ECG per cell of config.APP_CELLS (age band x LVH x sex) and record
+          everything the viewer needs for that ECG: the cardiologists' five-superclass labels, the
+          XGBoost and CNN call, score and threshold for each superclass, the cardiologists' LVH call,
+          the four guideline criteria calls, 12SL's call and the criteria it reported, and the two
+          LVH models' calls, scores and thresholds. Then, for the viewer's "Why" step, the three
+          12SL features with the largest absolute SHAP value for that case's explained class and
+          the three leads carrying the largest share of the CNN's integrated gradients for it.
+Method  : selection and lookup only. Nothing is retrained, rescored or recomputed on fold 10: every
+          score comes from a prediction file the pipeline already wrote, every threshold from a
+          thresholds.csv, and every criterion and 12SL call from results/lvh/lvh_cohort.csv as
+          15_lvh_cohort.py wrote it. A call is re-derived from a stored score only as
+          config.APP_CALL_RULE (score >= threshold), the rule 05 and 08 use. One
+          numpy default_rng(config.APP_SEED) draws one ECG per cell, cells taken in APP_CELLS order.
+Inputs  : config.APP_CASE_SOURCE_CSV (results/lvh/lvh_cohort.csv, rows with APP_CASE_SOURCE_FLAG = 1);
+          fold10_predictions.csv and thresholds.csv in each folder of config.APP_CLASS_MODELS
+          (results/run2_xgboost/, results/run2_cnn/) and of config.APP_LVH_MODELS
+          (results/lvh_xgboost/, results/lvh_cnn/); config.DATABASE_CSV for the 500 Hz record path;
+          config.SHAP_OUTPUT_DIR/shap_values_<class>.npz (06) and
+          config.ATTR_OUTPUT_DIR/attr_integrated_gradients_<class>.npz (09) for the "Why" step.
+          Settings from scripts/config.py (sections 1, 2, 4, 5, 6, 7, 16, 19, 20, 21, 26).
+Outputs : config.APP_CASES_CSV (app/cases.csv, per-ECG, never committed), config.APP_CASES_TXT
+          (app/cases.txt, counts and settings only), config.APP2_CASE_SHAP_CSV (app/case_shap.csv,
+          per-ECG, never committed) and config.APP2_CASE_SHAP_TXT (app/case_shap.txt, counts and
+          settings only). Stops if any of them exists unless --rebuild is given.
+Usage   : .venv\\Scripts\\python.exe app/build_cases.py [--rebuild]
+Rules   : - Read only. Nothing under results/ or data/ is written, and no fold 10 output is touched.
+          - Stops if any cell has no eligible ECG, naming the cell, rather than shipping fewer cases.
+          - Counts and settings only on screen and in the note: no ecg_id, patient_id, score, age or
+            sex of any individual record is printed anywhere (CLAUDE.md, patient data).
+          - The SHAP values and the attribution maps are read as 06 and 09 wrote them. Nothing is
+            re-explained, re-attributed or rescaled: the stored value is ranked and copied.
+          - Every setting, path, cell, class list, age band, threshold rule and colour comes from
+            config.py sections 20 and 26. This script defines none of its own.
+          - No network access: every input is a file on this machine.
+"""
+import argparse
+import datetime
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+# scripts/ holds config.py; app/ is a sibling folder, so add scripts/ to the import path.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import config as cfg  # all settings; this script defines none of its own
+
+SCRIPT = "app/build_cases.py"
+CLASSES = list(cfg.OUTCOMES)
+CLASS_MODELS = [name for name, _ in cfg.APP_CLASS_MODELS]
+LVH_MODELS = [name for name, _ in cfg.APP_LVH_MODELS]
+CRITERIA = list(cfg.LVH_CRITERIA)
+FIRED = list(cfg.LVH_12SL_CRITERIA)
+TARGETS = [cfg.APP_CASES_CSV, cfg.APP_CASES_TXT,
+           cfg.APP2_CASE_SHAP_CSV, cfg.APP2_CASE_SHAP_TXT]
+
+
+def stop(message):
+    """Print the reason and exit non-zero. Used for every check below."""
+    print(f"{SCRIPT}: STOPPED. {message}")
+    sys.exit(1)
+
+
+parser = argparse.ArgumentParser(description="Pick the eight case-viewer ECGs.")
+parser.add_argument("--rebuild", action="store_true",
+                    help="replace an existing app/cases.csv and app/cases.txt")
+args = parser.parse_args()
+
+# ---------------------------------------------------------------- 1. do not overwrite by accident
+# The selection is made once and kept, so replacing it has to be deliberate (CLAUDE.md, fold 10 rule).
+existing = [p for p in TARGETS if p.exists()]
+if existing and not args.rebuild:
+    stop("output already exists: " + ", ".join(p.name for p in existing)
+         + ". Pass --rebuild to replace it.")
+
+# ---------------------------------------------------------------- 2. the LVH evaluation set
+# The cases come from the evaluation set exactly as 15_lvh_cohort.py defines it: fold TEST_FOLD, the
+# LVH cohort exclusions already applied, and the initial_autogenerated_report rows already removed
+# (15_lvh_cohort.py l.219). The cohort is read as written and never rebuilt here.
+if not cfg.APP_CASE_SOURCE_CSV.exists():
+    stop(f"missing {cfg.APP_CASE_SOURCE_CSV}. Run scripts/15_lvh_cohort.py first.")
+
+cohort = pd.read_csv(cfg.APP_CASE_SOURCE_CSV)
+needed = ([cfg.ID_COLUMN, cfg.PATIENT_COLUMN, cfg.FOLD_COLUMN, cfg.SEX_COLUMN,
+           cfg.APP_AGE_BAND_COLUMN, cfg.APP_LVH_LABEL_COLUMN, cfg.APP_CASE_SOURCE_FLAG,
+           "call_12SL"]
+          + [cfg.APP_CRITERION_CALL_TEMPLATE.format(name=c) for c in CRITERIA]
+          + [cfg.APP_12SL_FIRED_TEMPLATE.format(acronym=a) for a in FIRED])
+missing = [c for c in needed if c not in cohort.columns]
+if missing:
+    stop(f"{cfg.APP_CASE_SOURCE_CSV.name} is missing columns {missing}")
+
+evaluation = cohort[cohort[cfg.APP_CASE_SOURCE_FLAG] == 1].copy()
+if evaluation.empty:
+    stop(f"{cfg.APP_CASE_SOURCE_CSV.name} has no rows with {cfg.APP_CASE_SOURCE_FLAG} = 1")
+
+# Fold check: the evaluation flag is trusted for the exclusions, but the fold itself is confirmed
+# here, so a case can never come from a fold the models trained or tuned on.
+wrong_fold = int((evaluation[cfg.FOLD_COLUMN] != cfg.APP_FOLD).sum())
+if wrong_fold:
+    stop(f"{wrong_fold} evaluation rows are not in fold {cfg.APP_FOLD}")
+if evaluation[cfg.ID_COLUMN].duplicated().any():
+    stop(f"{cfg.APP_CASE_SOURCE_CSV.name} lists the same ecg_id more than once")
+if set(evaluation[cfg.APP_LVH_LABEL_COLUMN].unique()) - {0, 1}:
+    stop(f"{cfg.APP_LVH_LABEL_COLUMN} must be 0 or 1 only")
+if set(evaluation[cfg.SEX_COLUMN].unique()) - set(cfg.SEX_CODING):
+    stop(f"{cfg.SEX_COLUMN} must be one of {sorted(cfg.SEX_CODING)} (config.SEX_CODING)")
+
+evaluation = evaluation.set_index(cfg.ID_COLUMN, drop=False)
+eval_ids = evaluation[cfg.ID_COLUMN].to_numpy()
+
+
+# ---------------------------------------------------------------- 3. the prediction files
+def read_predictions(name, folder, score_columns, label_columns, threshold_rows):
+    """Read one model's fold 10 scores and its fold VALIDATION_FOLD thresholds, with shape checks.
+
+    score_columns   : the prediction columns to keep, in order
+    label_columns   : the cardiologist label columns the file is expected to carry
+    threshold_rows  : (column name, list of row values) identifying the thresholds.csv rows to read
+    Returns (frame indexed by ecg_id, {row value: threshold}).
+    """
+    pred_csv = folder / "fold10_predictions.csv"
+    thr_csv = folder / "thresholds.csv"
+    for path in (pred_csv, thr_csv):
+        if not path.exists():
+            stop(f"{name}: missing {path}")
+
+    pred = pd.read_csv(pred_csv)
+    wanted = [cfg.ID_COLUMN] + list(label_columns) + list(score_columns)
+    absent = [c for c in wanted if c not in pred.columns]
+    if absent:
+        stop(f"{name}: {pred_csv.name} is missing columns {absent}")
+    if pred[cfg.ID_COLUMN].duplicated().any():
+        stop(f"{name}: {pred_csv.name} lists the same ecg_id more than once")
+
+    # Every ECG the viewer can offer must have a score in this file, or a panel cell would be blank.
+    absent_ids = int((~pd.Index(eval_ids).isin(pred[cfg.ID_COLUMN])).sum())
+    if absent_ids:
+        stop(f"{name}: {absent_ids} of the {len(eval_ids)} evaluation ECGs are not in {pred_csv.name}")
+
+    column, rows = threshold_rows
+    thr = pd.read_csv(thr_csv)
+    if column not in thr.columns or "threshold" not in thr.columns:
+        stop(f"{name}: {thr_csv.name} needs a '{column}' and a 'threshold' column")
+    if set(thr[column]) != set(rows):
+        stop(f"{name}: {thr_csv.name} must give a threshold for exactly {sorted(rows)}")
+    thresholds = thr.set_index(column)["threshold"].astype(float).to_dict()
+
+    return pred.set_index(cfg.ID_COLUMN, drop=False).loc[eval_ids, wanted], thresholds
+
+
+# The five superclasses: both models' files carry the same cardiologist labels, taken from the cohort.
+class_pred, class_thresholds = {}, {}
+for model_name, model_folder in cfg.APP_CLASS_MODELS:
+    class_pred[model_name], class_thresholds[model_name] = read_predictions(
+        model_name, model_folder,
+        score_columns=[f"prob_{c}" for c in CLASSES],
+        label_columns=CLASSES,
+        threshold_rows=("superclass", CLASSES))
+
+first_class, second_class = CLASS_MODELS
+for column in CLASSES:
+    if not class_pred[first_class][column].equals(class_pred[second_class][column]):
+        stop(f"{first_class} and {second_class} disagree on the cardiologist label '{column}', "
+             "which both take from the same cohort")
+labels = class_pred[first_class][CLASSES].to_numpy()
+if set(np.unique(labels)) - {0, 1}:
+    stop("cardiologist superclass labels must be 0 or 1 only")
+
+# The LVH models: one score per ECG, one threshold for the single LVH outcome.
+lvh_pred, lvh_thresholds = {}, {}
+for model_name, model_folder in cfg.APP_LVH_MODELS:
+    frame, thresholds = read_predictions(
+        model_name, model_folder,
+        score_columns=[cfg.APP_LVH_PROB_COLUMN],
+        label_columns=[cfg.APP_LVH_LABEL_COLUMN],
+        threshold_rows=("outcome", [cfg.APP_LVH_THRESHOLD_OUTCOME]))
+    # The model's stored label must be the same LVH label the cohort carries, or the model was fitted
+    # or evaluated against a different definition of LVH than the panel reports.
+    if not frame[cfg.APP_LVH_LABEL_COLUMN].to_numpy().astype(int).tolist() == \
+            evaluation[cfg.APP_LVH_LABEL_COLUMN].to_numpy().astype(int).tolist():
+        stop(f"{model_name}: its {cfg.APP_LVH_LABEL_COLUMN} column differs from "
+             f"{cfg.APP_CASE_SOURCE_CSV.name}")
+    lvh_pred[model_name] = frame
+    lvh_thresholds[model_name] = float(thresholds[cfg.APP_LVH_THRESHOLD_OUTCOME])
+
+# The footnote prints these two cut-offs. Stop rather than print a number that is no longer true.
+for model_name in LVH_MODELS:
+    shown = f"{lvh_thresholds[model_name]:.{cfg.APP_SCORE_DECIMALS}f}"
+    expected = cfg.APP_FOOTNOTE_EXPECTED[model_name]
+    if shown != expected:
+        stop(f"{model_name}: its threshold is {lvh_thresholds[model_name]:.6f}, which prints as "
+             f"{shown}, but the footnote (config.APP_FOOTNOTE_EXPECTED) says {expected}. "
+             "Either the model changed or the footnote is stale.")
+
+# ---------------------------------------------------------------- 4. the calls
+# config.APP_CALL_RULE: positive when the score is at or above that model's own fold 9 Youden
+# threshold, the rule used by scripts/05_run2_xgboost.py l.459 and scripts/08_run2_cnn.py l.306
+# (function `thresholded`). Nothing is fitted or thresholded here; the stored score is only compared.
+if cfg.APP_CALL_RULE != "prob >= threshold":
+    stop(f"config.APP_CALL_RULE is '{cfg.APP_CALL_RULE}'; this script implements 'prob >= threshold'")
+
+class_scores = {m: class_pred[m][[f"prob_{c}" for c in CLASSES]].to_numpy() for m in CLASS_MODELS}
+class_calls = {m: (class_scores[m] >= np.array([class_thresholds[m][c] for c in CLASSES])).astype(int)
+               for m in CLASS_MODELS}
+lvh_scores = {m: lvh_pred[m][cfg.APP_LVH_PROB_COLUMN].to_numpy() for m in LVH_MODELS}
+lvh_calls = {m: (lvh_scores[m] >= lvh_thresholds[m]).astype(int) for m in LVH_MODELS}
+
+# ---------------------------------------------------------------- 5. the 500 Hz record paths
+# The viewer draws the 500 Hz record (config.APP_DISPLAY_FILENAME_COLUMN), while both models were
+# scored on the 100 Hz copy. The path is looked up here so the viewer never has to guess one.
+if not cfg.DATABASE_CSV.exists():
+    stop(f"missing {cfg.DATABASE_CSV}. The app reads the local PTB-XL 1.0.3 copy and downloads nothing.")
+database = pd.read_csv(cfg.DATABASE_CSV,
+                       usecols=[cfg.ID_COLUMN, cfg.APP_DISPLAY_FILENAME_COLUMN]).set_index(cfg.ID_COLUMN)
+absent = int((~pd.Index(eval_ids).isin(database.index)).sum())
+if absent:
+    stop(f"{absent} evaluation ECGs are not in {cfg.DATABASE_CSV.name}")
+
+# ---------------------------------------------------------------- 6. draw one ECG per cell
+# A single generator, cells taken in config.APP_CELLS order, so the eight cases are reproducible from
+# the seed alone. The cells are disjoint by construction (each is a different band, LVH and sex
+# triple), so no ECG can be eligible for two of them; that is checked after the draw as well.
+row_of = {int(e): i for i, e in enumerate(eval_ids)}
+age_band = evaluation[cfg.APP_AGE_BAND_COLUMN].to_numpy()
+sex = evaluation[cfg.SEX_COLUMN].to_numpy()
+lvh_label = evaluation[cfg.APP_LVH_LABEL_COLUMN].to_numpy()
+
+rng = np.random.default_rng(cfg.APP_SEED)
+eligible_counts, chosen_rows = {}, []
+
+for case_number, band, lvh, sex_code in cfg.APP_CELLS:
+    mask = (age_band == band) & (lvh_label == lvh) & (sex == sex_code)
+    pool = np.flatnonzero(mask)
+    eligible_counts[case_number] = int(pool.size)
+    described = (f"age band '{band}', LVH {'yes' if lvh else 'no'}, "
+                 f"{cfg.SEX_CODING[sex_code]}")
+    if pool.size == 0:
+        stop(f"cell for case {case_number} ({described}) has no eligible ECG in the fold "
+             f"{cfg.APP_FOLD} LVH evaluation set ({len(eval_ids)} ECGs). "
+             "Change the cell in config.APP_CELLS or drop it.")
+
+    index = int(rng.choice(pool))
+    ecg_id = int(eval_ids[index])
+    record = evaluation.loc[ecg_id]
+
+    # One output row: which case it is, who the ECG is, and what every source said about it.
+    row = {"case_number": case_number,
+           "case_label": cfg.APP_CASE_LABEL.format(n=case_number),
+           cfg.ID_COLUMN: ecg_id,
+           cfg.SEX_COLUMN: int(sex[index]),
+           "sex_label": cfg.SEX_CODING[int(sex[index])],
+           "age_band": str(age_band[index]),
+           "cell_lvh": int(lvh),
+           cfg.APP_DISPLAY_FILENAME_COLUMN: str(database.loc[ecg_id, cfg.APP_DISPLAY_FILENAME_COLUMN])}
+
+    # Main analysis: the cardiologists' five labels, then each model's call, score and threshold.
+    for c in CLASSES:
+        row[f"label_{c}"] = int(labels[index, CLASSES.index(c)])
+    for m in CLASS_MODELS:
+        for c in CLASSES:
+            j = CLASSES.index(c)
+            row[f"{m}_call_{c}"] = int(class_calls[m][index, j])
+            row[f"{m}_score_{c}"] = float(class_scores[m][index, j])
+            row[f"{m}_threshold_{c}"] = float(class_thresholds[m][c])
+
+    # Sub-analysis: the cardiologists' LVH call, the four criteria, 12SL, and the two LVH models.
+    row[cfg.APP_LVH_LABEL_COLUMN] = int(lvh_label[index])
+    for name in CRITERIA:
+        column = cfg.APP_CRITERION_CALL_TEMPLATE.format(name=name)
+        row[column] = int(record[column])
+    row["call_12SL"] = int(record["call_12SL"])
+    for acronym in FIRED:
+        column = cfg.APP_12SL_FIRED_TEMPLATE.format(acronym=acronym)
+        row[column] = int(record[column])
+    for m in LVH_MODELS:
+        row[f"{m}_call"] = int(lvh_calls[m][index])
+        row[f"{m}_score"] = float(lvh_scores[m][index])
+        row[f"{m}_threshold"] = float(lvh_thresholds[m])
+
+    chosen_rows.append(row)
+
+cases = pd.DataFrame(chosen_rows)
+
+# Final checks before anything is written.
+if len(cases) != cfg.APP_N_CASES:
+    stop(f"built {len(cases)} cases, expected {cfg.APP_N_CASES} (config.APP_N_CASES)")
+if cases[cfg.ID_COLUMN].duplicated().any():
+    stop("the same ECG was drawn for more than one cell")
+# Each drawn ECG must really sit in its own cell, so a case can never be shown under the wrong chip.
+for _, case in cases.iterrows():
+    number = int(case["case_number"])
+    _, band, lvh, sex_code = next(c for c in cfg.APP_CELLS if c[0] == number)
+    if (str(case["age_band"]) != band or int(case[cfg.APP_LVH_LABEL_COLUMN]) != lvh
+            or int(case[cfg.SEX_COLUMN]) != sex_code):
+        stop(f"case {number} does not match its own cell in config.APP_CELLS")
+
+
+# ---------------------------------------------------------------- 7. the "Why" step: the features
+# and the leads behind each case's prediction
+# The viewer explains one class per case. The rule (config.APP2_WHY_CLASS_PRIORITY, section 26):
+# among the classes the cardiologists diagnosed, the highest priority one that a model got wrong;
+# if both models were right on all of them, the highest priority diagnosed class. Only the rows the
+# eight cases need are written out, so the app never opens the 25 MB of per-ECG archives.
+def describe_feature(name):
+    """Plain language for one 12SL column name, built from config.APP2_FEATURE_* (section 26).
+
+    Every 12SL name is <wave>_<measure>_<lead>, with 24 names carrying a leading "Max". config.py
+    checks at import that the two lookups cover all config.N_FEATURES_DISTINCT names, so a missing
+    piece stops the run there rather than reaching a reader as a bare column name.
+    """
+    bits = name.split("_")
+    prefix = ""
+    if bits[0] == cfg.APP2_FEATURE_MAX_PREFIX:
+        prefix = cfg.APP2_FEATURE_MAX_WORD + " "
+        bits = bits[1:]
+    wave, measure, lead = bits
+    words = prefix + " ".join(word for word in (cfg.APP2_FEATURE_WAVES[wave],
+                                                cfg.APP2_FEATURE_MEASURES[measure]) if word)
+    if lead != cfg.APP2_FEATURE_GLOBAL:
+        words += cfg.APP2_FEATURE_LEAD_CLAUSE.format(lead=lead)
+    return words
+
+
+def explained_class(row):
+    """The one class the viewer's Why step explains for this case (config.APP2_WHY_CLASS_PRIORITY)."""
+    diagnosed = [c for c in cfg.APP2_WHY_CLASS_PRIORITY if row[f"label_{c}"] == 1]
+    if not diagnosed:
+        stop(f"case {int(row['case_number'])} has no diagnosed class, so the Why step has nothing "
+             f"to explain. The LVH evaluation set keeps only ECGs with at least one.")
+    wrong = [c for c in diagnosed
+             if any(row[f"{model}_call_{c}"] != row[f"label_{c}"] for model in CLASS_MODELS)]
+    return (wrong or diagnosed)[0]
+
+
+explains = {int(row["case_number"]): explained_class(row) for _, row in cases.iterrows()}
+case_ecg = {int(row["case_number"]): int(row[cfg.ID_COLUMN]) for _, row in cases.iterrows()}
+# Classes in config.OUTCOMES order, so the archives are opened in a fixed order and the output rows
+# do not depend on dictionary iteration.
+explained_classes = sorted(set(explains.values()), key=CLASSES.index)
+
+why_rows = []
+
+# XGBoost: the stored TreeSHAP values on fold 10, log-odds (06_run2_xgboost_shap.py l.309).
+for outcome in explained_classes:
+    path = cfg.SHAP_OUTPUT_DIR / cfg.APP2_SHAP_FILE.format(cls=outcome)
+    if not path.exists():
+        stop(f"missing {path.name} in {cfg.SHAP_OUTPUT_DIR}. Run scripts/06_run2_xgboost_shap.py.")
+    with np.load(path, allow_pickle=False) as archive:
+        shap_ids = [int(value) for value in archive["ecg_id"]]
+        shap_names = [str(value) for value in archive["feature_names"]]
+        shap_values = archive["shap"]
+    # The columns must be the model inputs in the training order, or a rank would name the wrong
+    # feature (config.FEATURES_DISTINCT, section 5).
+    if shap_names != list(cfg.FEATURES_DISTINCT):
+        stop(f"{path.name} does not hold config.FEATURES_DISTINCT in order")
+    if shap_values.shape != (len(shap_ids), cfg.N_FEATURES_DISTINCT):
+        stop(f"{path.name} holds a {shap_values.shape} array, expected "
+             f"({len(shap_ids)}, {cfg.N_FEATURES_DISTINCT})")
+    shap_index = {ecg: position for position, ecg in enumerate(shap_ids)}
+    for number in sorted(explains):
+        if explains[number] != outcome:
+            continue
+        if case_ecg[number] not in shap_index:
+            stop(f"case {number} is not in {path.name}, although both are fold {cfg.APP_FOLD}")
+        values = shap_values[shap_index[case_ecg[number]]]
+        # Largest absolute value first; a tie goes to the earlier name in FEATURES_DISTINCT order,
+        # the rule 06_run2_xgboost_shap.py uses for its own top 20 (06 note, "Top N").
+        order = sorted(range(len(values)), key=lambda i: (-abs(float(values[i])), i))
+        for rank, position in enumerate(order[:cfg.APP2_WHY_TOP_N], start=1):
+            why_rows.append({"case_number": number, "class": outcome,
+                             "source": cfg.APP2_SHAP_SOURCE, "rank": rank,
+                             "name": shap_names[position],
+                             "description": describe_feature(shap_names[position]),
+                             "value": float(values[position])})
+
+# CNN: the stored integrated gradients (09_run2_cnn_attribution.py l.453). They were computed for
+# the fold 10 ECGs the cardiologists labelled positive for that class only, so a case explained on a
+# class it was not labelled with has no map and the viewer says so. The lead share is the measure 09
+# itself defines: the sum over time of the absolute attribution in one lead over the 12-lead total.
+cnn_cases = 0
+for outcome in explained_classes:
+    path = cfg.ATTR_OUTPUT_DIR / cfg.APP2_IG_FILE.format(method=cfg.APP2_IG_METHOD, cls=outcome)
+    if not path.exists():
+        stop(f"missing {path.name} in {cfg.ATTR_OUTPUT_DIR}. Run scripts/09_run2_cnn_attribution.py.")
+    with np.load(path, allow_pickle=False) as archive:
+        attr_ids = [int(value) for value in archive["ecg_id"]]
+        attr_maps = archive["maps"]
+    if attr_maps.shape[:2] != (len(attr_ids), len(cfg.APP2_IG_LEAD_ORDER)):
+        stop(f"{path.name} holds {attr_maps.shape} maps, expected "
+             f"({len(attr_ids)}, {len(cfg.APP2_IG_LEAD_ORDER)}, time)")
+    attr_index = {ecg: position for position, ecg in enumerate(attr_ids)}
+    for number in sorted(explains):
+        if explains[number] != outcome or case_ecg[number] not in attr_index:
+            continue
+        strength = np.abs(attr_maps[attr_index[case_ecg[number]]]).sum(axis=1)
+        total = float(strength.sum())
+        if total <= 0:
+            continue                       # an all-zero map carries no share to report (09 note)
+        shares = strength / total
+        order = sorted(range(len(shares)), key=lambda i: (-float(shares[i]), i))
+        cnn_cases += 1
+        for rank, position in enumerate(order[:cfg.APP2_WHY_TOP_N], start=1):
+            lead = cfg.APP2_IG_LEAD_ORDER[position]
+            why_rows.append({"case_number": number, "class": outcome,
+                             "source": cfg.APP2_IG_SOURCE, "rank": rank,
+                             "name": lead,
+                             "description": cfg.APP2_CNN_LEAD_DESC,
+                             "value": float(shares[position])})
+
+why = pd.DataFrame(why_rows, columns=cfg.APP2_CASE_SHAP_COLUMNS)
+# Every case must have its XGBoost rows: SHAP was computed for every fold 10 ECG, so a case missing
+# them is a broken lookup and not a property of the data.
+expected_shap = cfg.APP_N_CASES * cfg.APP2_WHY_TOP_N
+got_shap = int((why["source"] == cfg.APP2_SHAP_SOURCE).sum())
+if got_shap != expected_shap:
+    stop(f"{got_shap} XGBoost rows for {cfg.APP_N_CASES} cases, expected {expected_shap}")
+if int((why["source"] == cfg.APP2_IG_SOURCE).sum()) != cnn_cases * cfg.APP2_WHY_TOP_N:
+    stop("the CNN lead shares do not come to APP2_WHY_TOP_N rows per case that has a map")
+
+# ---------------------------------------------------------------- 8. colour contrast check
+# WCAG 2.1 relative luminance (1.4.3). Every text colour the page uses is checked against the
+# background it is drawn on, and the ratios go in the note so they can be read without rerunning.
+def luminance(hex_colour):
+    """WCAG 2.1 relative luminance of an #rrggbb colour."""
+    digits = hex_colour.lstrip("#")
+    channels = []
+    for start in (0, 2, 4):
+        value = int(digits[start:start + 2], 16) / 255.0
+        channels.append(value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4)
+    red, green, blue = channels
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def contrast(foreground, background):
+    """WCAG 2.1 contrast ratio between two #rrggbb colours."""
+    light, dark = sorted((luminance(foreground), luminance(background)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
+# The page has one palette for every case (config.APP_TEXT_COLOUR_CHECKS, each as foreground on its
+# own background). The question-mark icon is checked separately: it is a small control rather than
+# text, so the standard that applies to it is WCAG 1.4.11's 3:1 and not 1.4.3's 4.5:1.
+contrast_rows = [(what, fg, bg, contrast(fg, bg)) for what, fg, bg in cfg.APP_TEXT_COLOUR_CHECKS]
+non_text_rows = [(what, fg, bg, contrast(fg, bg)) for what, fg, bg in cfg.APP_NON_TEXT_COLOUR_CHECKS]
+# The step by step viewer has its own palette (config section 26): white cards on a tinted page, so
+# each colour is checked against the card, the page, a row, a pill or a panel it actually sits on
+# rather than against one page colour. config.APP2_CONTRAST_EXEMPT lists what is not checked and
+# why, so an exemption is a recorded decision rather than an omission.
+app2_rows = [(what, fg, bg, contrast(fg, bg)) for what, fg, bg in cfg.APP2_TEXT_COLOUR_CHECKS]
+app2_non_text_rows = [(what, fg, bg, contrast(fg, bg))
+                      for what, fg, bg in cfg.APP2_NON_TEXT_COLOUR_CHECKS]
+
+failed = ([(row, cfg.APP_MIN_CONTRAST) for row in contrast_rows + app2_rows
+           if row[3] < cfg.APP_MIN_CONTRAST]
+          + [(row, cfg.APP_MIN_CONTRAST_NON_TEXT) for row in non_text_rows + app2_non_text_rows
+             if row[3] < cfg.APP_MIN_CONTRAST_NON_TEXT])
+if failed:
+    stop("these colours do not reach the contrast they need: "
+         + "; ".join(f"{what} {fg} on {bg} = {ratio:.2f}:1, needs {needed}:1"
+                     for (what, fg, bg, ratio), needed in failed))
+
+# ---------------------------------------------------------------- 9. write the outputs
+cfg.APP_DIR.mkdir(parents=True, exist_ok=True)
+cases.to_csv(cfg.APP_CASES_CSV, index=False)
+
+# The note describes the file and the settings that produced it. Counts and settings only: it holds
+# no ecg_id, no patient_id and no per-ECG value, so it is safe to commit.
+note = [
+    f"{cfg.APP_CASES_CSV.name}: the {cfg.APP_N_CASES} ECGs shown by the case viewer (app/app.py).",
+    f"Built by {SCRIPT} on {datetime.date.today().isoformat()}.",
+    "",
+    "WHAT THIS IS",
+    f"One ECG per cell of config.APP_CELLS, drawn from the LVH evaluation set: fold {cfg.APP_FOLD}",
+    f"(config.APP_FOLD, the held-out test fold) with the LVH cohort exclusions applied and the",
+    f"{cfg.LVH_AUTOGEN_COLUMN} = True rows removed, exactly as scripts/15_lvh_cohort.py wrote it.",
+    "Selection and lookup only. No model was retrained, no threshold was recomputed and no score was",
+    "recalculated: every score comes from an existing fold 10 prediction file, every threshold from",
+    "an existing thresholds.csv, and every criterion and 12SL call from lvh_cohort.csv.",
+    "",
+    "ROWS",
+    f"{len(cases)} rows, one per case, in config.APP_CELLS order (case 1 to case {cfg.APP_N_CASES}).",
+    f"Distinct ECGs: {cases[cfg.ID_COLUMN].nunique()} of {cfg.APP_N_CASES}.",
+    "",
+    "THE CELLS, AND HOW MANY ECGs EACH HAD TO CHOOSE FROM",
+    f"Counted over the {len(eval_ids)} ECGs of the fold {cfg.APP_FOLD} LVH evaluation set.",
+    f"LVH yes means the cardiologist LVH likelihood is at least {cfg.LVH_LABEL_MIN_LIKELIHOOD}",
+    f"(config.LVH_LABEL_MIN_LIKELIHOOD); LVH no means below it.",
+    "",
+    "  case  age band   LVH  sex     eligible",
+]
+for case_number, band, lvh, sex_code in cfg.APP_CELLS:
+    note.append(f"  {case_number:>4}  {band:<9}  {'yes' if lvh else 'no':<3}  "
+                f"{cfg.SEX_CODING[sex_code]:<6}  {eligible_counts[case_number]:>8}")
+note += [
+    "",
+    "COLUMNS",
+    "case_number, case_label  which case this is, and the name the picker shows.",
+    f"{cfg.ID_COLUMN}                   PTB-XL record id.",
+    f"{cfg.SEX_COLUMN}, sex_label            sex code and label (config.SEX_CODING: "
+    + ", ".join(f"{k} = {v}" for k, v in cfg.SEX_CODING.items()) + ").",
+    "age_band                 age band (config.AGE_BANDS), cut from the age after the 300 to 90",
+    "                         recode (01_prepare_data.py l.337 and l.406).",
+    "cell_lvh                 the LVH value of this case's cell; equals the LVH label below.",
+    f"{cfg.APP_DISPLAY_FILENAME_COLUMN}              path of the {cfg.APP_DISPLAY_RATE_HZ:.0f} Hz "
+    "record the viewer draws.",
+    "",
+    "  Main analysis (five superclasses: " + ", ".join(CLASSES) + ")",
+    "  label_<class>              cardiologists' label, 0 or 1, any likelihood.",
+    "  <model>_call_<class>       the model's call, 0 or 1.",
+    "  <model>_score_<class>      the model's raw score. Not a calibrated probability.",
+    "  <model>_threshold_<class>  that model's fold "
+    f"{cfg.VALIDATION_FOLD} Youden threshold used for the call.",
+    f"  Models: {', '.join(CLASS_MODELS)} (config.APP_CLASS_MODELS).",
+    "",
+    "  Sub-analysis (LVH)",
+    f"  {cfg.APP_LVH_LABEL_COLUMN}                  cardiologists' LVH call, 0 or 1.",
+    "  call_<criterion>           the guideline criterion's call, as 15_lvh_cohort.py wrote it,",
+    "                             for " + ", ".join(CRITERIA) + ".",
+    "  call_12SL                  12SL as exported (config.LVH_12SL_POSITIVE).",
+    "  fired_<acronym>            whether 12SL reported that criterion, for " + ", ".join(FIRED) + ".",
+    "  <model>_call, _score, _threshold   the LVH models: " + ", ".join(LVH_MODELS)
+    + " (config.APP_LVH_MODELS).",
+    "",
+    "HOW A CALL IS MADE",
+    f"A model calls positive when score >= threshold (config.APP_CALL_RULE), the same rule as",
+    "scripts/05_run2_xgboost.py l.459 and scripts/08_run2_cnn.py l.306.",
+    f"Thresholds were set on fold {cfg.VALIDATION_FOLD} by Youden's J (config.THRESHOLD_RULE) and are",
+    "not recomputed here. The criteria and 12SL are binary as exported and have no threshold.",
+    "",
+    "HOW THE ECGs WERE DRAWN",
+    f"One numpy default_rng(config.APP_SEED = {cfg.APP_SEED}), cells taken in config.APP_CELLS order,",
+    "one uniform draw per cell from the ECGs in that cell. The cells are disjoint (each is a",
+    "different age band, LVH and sex triple), so no ECG is eligible for two of them.",
+    "",
+    "WHICH RECORDING IS DRAWN",
+    f"The viewer draws the {cfg.APP_DISPLAY_RATE_HZ:.0f} Hz record "
+    f"({cfg.APP_DISPLAY_FILENAME_COLUMN}, records500).",
+    f"Both models were scored on the {cfg.APP_SCORED_RATE_HZ:.0f} Hz copy "
+    f"({cfg.FILENAME_COLUMN}, records100), so the",
+    "picture is a higher-resolution copy of the same ten seconds, not the array the CNN was given.",
+    "No number in either panel depends on which copy is drawn.",
+    "",
+    "COLOUR CONTRAST (WCAG 2.1 relative luminance)",
+    f"Text must reach config.APP_MIN_CONTRAST = {cfg.APP_MIN_CONTRAST}:1 on its own background",
+    "(WCAG 1.4.3, normal text). The page uses one palette for every case.",
+    "",
+]
+width = max(len(what) for what, _, _, _ in contrast_rows + non_text_rows)
+for what, fg, bg, ratio in contrast_rows:
+    note.append(f"  {what:<{width}}  {fg} on {bg}  {ratio:5.2f}:1  "
+                f"{'PASS' if ratio >= cfg.APP_MIN_CONTRAST else 'FAIL'}")
+note += [
+    "",
+    f"  Not text, so the standard is config.APP_MIN_CONTRAST_NON_TEXT = "
+    f"{cfg.APP_MIN_CONTRAST_NON_TEXT}:1",
+    "  (WCAG 1.4.11, non-text contrast). The question-mark icon carries no information on its own:",
+    "  its tooltip is also the label's accessible name, and the page reads correctly without it.",
+    "",
+]
+for what, fg, bg, ratio in non_text_rows:
+    note.append(f"  {what:<{width}}  {fg} on {bg}  {ratio:5.2f}:1  "
+                f"{'PASS' if ratio >= cfg.APP_MIN_CONTRAST_NON_TEXT else 'FAIL'}")
+note += [
+    "",
+    "SETTINGS",
+    f"Fold: {cfg.APP_FOLD} (config.APP_FOLD = config.TEST_FOLD).",
+    f"Cases: {cfg.APP_N_CASES} (config.APP_N_CASES).",
+    f"Seed: {cfg.APP_SEED} (config.APP_SEED = config.SEED).",
+    f"Superclasses: {', '.join(CLASSES)} (config.OUTCOMES).",
+    f"Age bands: {', '.join(label for label, _ in cfg.AGE_BANDS)} (config.AGE_BANDS).",
+    f"LVH evaluation set read: {len(eval_ids)} ECGs.",
+    "",
+    f"THRESHOLDS USED (fold {cfg.VALIDATION_FOLD}, Youden's J)",
+]
+for m in CLASS_MODELS:
+    note.append(f"  {m}: " + ", ".join(f"{c} {class_thresholds[m][c]:.6f}" for c in CLASSES))
+for m in LVH_MODELS:
+    note.append(f"  {m}: {lvh_thresholds[m]:.6f} "
+                f"(shown in the footnote as {lvh_thresholds[m]:.{cfg.APP_SCORE_DECIMALS}f})")
+note += [
+    "",
+    "SOURCE FILES",
+    f"  cases and criteria: {cfg.APP_CASE_SOURCE_CSV.relative_to(cfg.ROOT).as_posix()}"
+    f" (rows with {cfg.APP_CASE_SOURCE_FLAG} = 1)",
+]
+for model_name, model_folder in list(cfg.APP_CLASS_MODELS) + list(cfg.APP_LVH_MODELS):
+    rel = model_folder.relative_to(cfg.ROOT).as_posix()
+    note.append(f"  {model_name}: {rel}/fold10_predictions.csv, {rel}/thresholds.csv")
+note.append(f"  record paths: {cfg.DATABASE_CSV.relative_to(cfg.ROOT).as_posix()}")
+note += [
+    "",
+    "PRIVACY",
+    f"{cfg.APP_CASES_CSV.name} holds per-ECG rows and is never committed (.gitignore: app/cases.csv).",
+    "This note holds counts and settings only.",
+    "",
+]
+cfg.APP_CASES_TXT.write_text("\n".join(note), encoding="utf-8")
+
+# The "Why" step's rows, and their own note. Same privacy rule: the CSV is per-ECG and git-ignored,
+# the note holds counts and settings only and names no case's class.
+why.to_csv(cfg.APP2_CASE_SHAP_CSV, index=False)
+
+why_note = [
+    f"{cfg.APP2_CASE_SHAP_CSV.name}: what the viewer's \"Why\" step shows for each of the "
+    f"{cfg.APP_N_CASES} cases.",
+    f"Built by {SCRIPT} on {datetime.date.today().isoformat()}.",
+    "",
+    "WHAT THIS IS",
+    f"{len(why)} rows, {len(cfg.APP2_CASE_SHAP_COLUMNS)} columns: "
+    + ", ".join(cfg.APP2_CASE_SHAP_COLUMNS) + ".",
+    f"One row per case, per source, per rank, {cfg.APP2_WHY_TOP_N} ranks per source.",
+    "  case_number  which of the eight cases the row belongs to",
+    "  class        the single class that case's Why step explains",
+    f"  source       '{cfg.APP2_SHAP_SOURCE}' or '{cfg.APP2_IG_SOURCE}'",
+    f"  rank         1 to {cfg.APP2_WHY_TOP_N}, largest first",
+    "  name         the 12SL feature name, or the lead",
+    "  description  the same in plain language, built from config.APP2_FEATURE_* (section 26)",
+    "  value        the SHAP value in log-odds, or the lead's share of the attribution (0 to 1)",
+    "",
+    "HOW THE CLASS IS CHOSEN",
+    "config.APP2_WHY_CLASS_PRIORITY, " + ", ".join(cfg.APP2_WHY_CLASS_PRIORITY) + ": among the",
+    "classes the cardiologists diagnosed, the highest priority one a model got wrong; if both",
+    "models were right on all of them, the highest priority diagnosed class.",
+    "",
+    "WHERE THE NUMBERS COME FROM",
+    f"XGBoost  : {cfg.SHAP_OUTPUT_DIR.relative_to(cfg.ROOT).as_posix()}/"
+    + cfg.APP2_SHAP_FILE.format(cls="<class>"),
+    f"           exact TreeSHAP on fold {cfg.SHAP_FOLD}, {cfg.SHAP_SCALE} scale, as 06 wrote it.",
+    f"           Ranked by absolute value; a tie goes to the earlier name in FEATURES_DISTINCT.",
+    f"CNN      : {cfg.ATTR_OUTPUT_DIR.relative_to(cfg.ROOT).as_posix()}/"
+    + cfg.APP2_IG_FILE.format(method=cfg.APP2_IG_METHOD, cls="<class>"),
+    "           the share of the summed absolute attribution carried by each lead, the measure 09",
+    "           defines. 09 computed maps for the cardiologist-positive ECGs of each class only,",
+    f"           so {cnn_cases} of the {cfg.APP_N_CASES} cases have them. A case explained on a",
+    "           class it was not labelled with has no map, and the viewer says so instead.",
+    "Nothing is re-explained or rescaled here: the stored value is ranked and copied.",
+    "",
+    f"COLOUR CONTRAST, step by step viewer (text needs {cfg.APP_MIN_CONTRAST}:1, "
+    f"not text {cfg.APP_MIN_CONTRAST_NON_TEXT}:1)",
+]
+why_width = max([len(what) for what, _, _, _ in app2_rows + app2_non_text_rows]
+                + [len(what) for what, _, _ in cfg.APP2_CONTRAST_EXEMPT])
+for what, fg, bg, ratio in app2_rows:
+    why_note.append(f"  {what:<{why_width}}  {fg} on {bg}  {ratio:5.2f}:1  "
+                    f"{'PASS' if ratio >= cfg.APP_MIN_CONTRAST else 'FAIL'}")
+for what, fg, bg, ratio in app2_non_text_rows:
+    why_note.append(f"  {what:<{why_width}}  {fg} on {bg}  {ratio:5.2f}:1  "
+                    f"{'PASS' if ratio >= cfg.APP_MIN_CONTRAST_NON_TEXT else 'FAIL'}")
+why_note.append("Not checked, with the reason (config.APP2_CONTRAST_EXEMPT):")
+for what, colour, reason in cfg.APP2_CONTRAST_EXEMPT:
+    why_note.append(f"  {what:<{why_width}}  {colour}  {reason}")
+why_note += [
+    "",
+    "PRIVACY",
+    f"{cfg.APP2_CASE_SHAP_CSV.name} holds per-ECG rows and is never committed "
+    f"(.gitignore: app/case_shap.csv).",
+    "This note holds counts and settings only.",
+    "",
+]
+cfg.APP2_CASE_SHAP_TXT.write_text("\n".join(why_note), encoding="utf-8")
+
+# ---------------------------------------------------------------- 10. summary on screen (counts only)
+print(f"{SCRIPT}: built {len(cases)} cases from the fold {cfg.APP_FOLD} LVH evaluation set "
+      f"({len(eval_ids)} ECGs read, seed {cfg.APP_SEED}).")
+print("Eligible ECGs per cell:")
+print("  case  age band   LVH  sex     eligible")
+for case_number, band, lvh, sex_code in cfg.APP_CELLS:
+    print(f"  {case_number:>4}  {band:<9}  {'yes' if lvh else 'no':<3}  "
+          f"{cfg.SEX_CODING[sex_code]:<6}  {eligible_counts[case_number]:>8}")
+print(f"Distinct ECGs drawn: {cases[cfg.ID_COLUMN].nunique()} of {cfg.APP_N_CASES}.")
+print(f"Colour contrast, text on its own background (needs {cfg.APP_MIN_CONTRAST}:1):")
+for what, fg, bg, ratio in contrast_rows:
+    print(f"  {what:<{width}}  {fg} on {bg}  {ratio:5.2f}:1  "
+          f"{'PASS' if ratio >= cfg.APP_MIN_CONTRAST else 'FAIL'}")
+print(f"Not text (needs {cfg.APP_MIN_CONTRAST_NON_TEXT}:1):")
+for what, fg, bg, ratio in non_text_rows:
+    print(f"  {what:<{width}}  {fg} on {bg}  {ratio:5.2f}:1  "
+          f"{'PASS' if ratio >= cfg.APP_MIN_CONTRAST_NON_TEXT else 'FAIL'}")
+print(f"Step by step viewer palette (needs {cfg.APP_MIN_CONTRAST}:1 for text, "
+      f"{cfg.APP_MIN_CONTRAST_NON_TEXT}:1 for the rest): "
+      f"{len(app2_rows)} text and {len(app2_non_text_rows)} non-text pairs checked, all PASS; "
+      f"{len(cfg.APP2_CONTRAST_EXEMPT)} exempt with a recorded reason.")
+# Counts only: which class a case explains is one of its labels, so it is not printed here or in
+# the note (CLAUDE.md, patient data).
+print(f"Why step: {len(why)} rows, {cfg.APP2_WHY_TOP_N} per source per case. "
+      f"XGBoost SHAP for {cfg.APP_N_CASES} of {cfg.APP_N_CASES} cases, "
+      f"CNN lead shares for {cnn_cases} of {cfg.APP_N_CASES} "
+      f"({len(explained_classes)} distinct classes explained).")
+print(f"Wrote {cfg.APP_CASES_CSV}")
+print(f"Wrote {cfg.APP_CASES_TXT}")
+print(f"Wrote {cfg.APP2_CASE_SHAP_CSV}")
+print(f"Wrote {cfg.APP2_CASE_SHAP_TXT}")

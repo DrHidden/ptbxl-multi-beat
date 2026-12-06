@@ -1,0 +1,21 @@
+shap_importance.csv
+Written: 2026-11-10 11:02:47 by scripts/06_run2_xgboost_shap.py
+
+WHAT IT IS
+Per class and feature, on fold 10 (2143 ECGs), log-odds scale: mean |SHAP| (mean over ECGs of the absolute SHAP value), rank (1 = largest mean |SHAP| within the class; ties -> earlier feature in FEATURES_DISTINCT order), mean SHAP (signed mean over ECGs). Rows in class order, then FEATURES_DISTINCT order.
+
+ROWS AND COLUMNS
+Rows: 3860
+Columns: superclass, feature, mean_abs_shap, rank, mean_shap
+
+SETTINGS
+Models            : results/run2_xgboost/models/xgb_<class>.json (frozen, from 05_run2_xgboost.py), classes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Fold              : 10 (SHAP_FOLD = TEST_FOLD)
+Inputs            : config.XGB_INPUTS = FEATURES_DISTINCT, 772 columns, same order as training
+Method            : exact TreeSHAP, booster.predict(DMatrix, pred_contribs=True, iteration_range=(0, best_iteration + 1)); best_iteration from best_params.csv
+Scale             : log-odds (SHAP values + bias = output_margin)
+Additivity tol    : 0.0001 absolute
+Top N             : 20; ties -> earlier feature in FEATURES_DISTINCT order
+LASSO importance  : |coefficient| from results/run2_lasso/coefficients.csv, each DUPLICATES pair (dropped, kept) merged as |coef_dropped + coef_kept| under the kept name (772 names)
+Spearman          : scipy.stats.spearmanr (average ranks for ties), mean |SHAP| vs LASSO |coefficient|
+Cohort file       : data/cleaned/run2.csv

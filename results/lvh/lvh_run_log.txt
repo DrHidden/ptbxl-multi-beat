@@ -1,0 +1,24 @@
+scripts/20_lvh_run_all.py
+Started 2026-11-24 15:12:55
+Grace period: LVH_KEEP_AWAKE_GRACE_MINUTES = 15 min
+
+[15:12:56] Keep-awake ON at 2026-11-24 15:12:56: SetThreadExecutionState(0x80000001) returned 0x80000000 (previous state)
+[15:12:56] Steps to run, in order: ['15', '18', '19', '21']
+[15:12:56] START 15: 15_lvh_cohort.py 
+[15:13:01] END   15: exit 0 after 5.8 s (0.1 min)
+[15:13:01] START 18: 18_lvh_agreement.py 
+[15:17:49] END   18: exit 0 after 287.3 s (4.8 min)
+[15:17:49] START 19: 19_lvh_gee_sensitivity.py 
+[15:18:08] END   19: exit 0 after 19.0 s (0.3 min)
+[15:18:08] START 21: 21_lvh_report.py 
+[15:18:11] END   21: exit 0 after 3.1 s (0.1 min)
+[15:18:11] All steps ended at 2026-11-24 15:18:11; grace period 15 min
+[15:33:11] Keep-awake RELEASED at 2026-11-24 15:33:11: SetThreadExecutionState(0x80000000) returned 0x80000001; held for 0.34 h
+
+Timings:
+  15   15_lvh_cohort.py : 5.8 s (0.1 min)
+  18   18_lvh_agreement.py : 287.3 s (4.8 min)
+  19   19_lvh_gee_sensitivity.py : 19.0 s (0.3 min)
+  21   21_lvh_report.py : 3.1 s (0.1 min)
+  total: 315.2 s (0.09 h)
+Finished 2026-11-24 15:33:11

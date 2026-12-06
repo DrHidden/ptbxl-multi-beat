@@ -1,0 +1,25 @@
+lvh_gee_false_call.csv
+
+GEE discordance model, cardiologist-negative ECGs, outcome: the source called it positive. Binomial family with a logit link and an exchangeable working correlation clustered by patient_id. One row per model term: the coefficient on the log-odds scale with its robust standard error, z, p value and 95 percent interval, and the same interval as an odds ratio. Aggregate only.
+
+Rows: 17 (excluding the header). Columns: 10.
+Columns: term, coefficient_log_odds, std_error, z, p_value, ci_low_log_odds, ci_high_log_odds, odds_ratio, or_ci_low, or_ci_high
+
+Rows: one per ECG per source, restricted to the cardiologist-negative ECGs.
+ECGs: 1678; patients (clusters): 1489; rows: 11746.
+Outcome rate: 0.084965.
+Formula: outcome ~ C(source, Treatment(reference='Sokolow-Lyon')) * C(sex, Treatment(reference=0)) + C(age_band, Treatment(reference='18 to 39'))
+Exchangeable working correlation alpha: 0.20393998806661956.
+Age bands present: ['18 to 39', '40 to 60', '61 to 75', 'over 75'].
+
+Settings (config.py section 21)
+  sources                = ['Sokolow-Lyon', 'R in aVL', 'Cornell voltage', 'Peguero-Lo Presti', '12SL', 'XGBoost', 'CNN']
+  GEE family / link      = binomial / logit
+  GEE correlation        = exchangeable, clustered by patient_id
+  GEE references         = source 'Sokolow-Lyon', sex 0 (male), age band '18 to 39'
+  label cuts             = 50 (primary), [80, 100] (sensitivity)
+  12SL wide rule         = ['LVH', 'LVH2', 'BIVH', 'QRSV', 'LVH3']
+  one ECG per patient    = numpy default_rng(50), patients in ascending patient_id, one ECG drawn uniformly per patient
+  LVH_BOOT_N             = 10000, seed 50, CI (2.5, 97.5), skip flag 0.05
+  No model is refitted and no threshold is changed in this script.
+  statsmodels 0.15.0 (pinned in requirements.txt)

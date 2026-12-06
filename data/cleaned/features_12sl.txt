@@ -10,7 +10,7 @@ reason_if_not_used (filled only for dropped columns).
 
 SOURCE
 File: features/12sl_features.csv, PTB-XL comprehensive 12SL feature dataset, version 1.0.1
-Path: C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\raw\ptb-xl-a-comprehensive-electrocardiographic-feature-dataset-1.0.1\ptb-xl-a-comprehensive-electrocardiographic-feature-dataset-1.0.1\features\12sl_features.csv
+Path: data/raw/ptb-xl-a-comprehensive-electrocardiographic-feature-dataset-1.0.1/ptb-xl-a-comprehensive-electrocardiographic-feature-dataset-1.0.1/features/12sl_features.csv
 Size: 93203750 bytes
 sha256: cd805ec672c305d0d5079bb87c83d629b91cf3534ce18d3717a960998d5e8b29
 Checksum: matches SHA256SUMS.txt

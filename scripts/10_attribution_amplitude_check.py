@@ -100,8 +100,8 @@ def spearman(a, b):
 
 def settings_lines():
     return [
-        f"Explanations      : {ATTR} (attr_<method>_<class>.npz, per_ecg_lead_shares.csv); true positives (tp = 1) only",
-        f"Signals           : fold {cfg.ATTR_FOLD}, normalised with the mean and SD stored in {cfg.CNN2_MODEL_PT} (as in 09); "
+        f"Explanations      : {cfg.repo_path(ATTR)} (attr_<method>_<class>.npz, per_ecg_lead_shares.csv); true positives (tp = 1) only",
+        f"Signals           : fold {cfg.ATTR_FOLD}, normalised with the mean and SD stored in {cfg.repo_path(cfg.CNN2_MODEL_PT)} (as in 09); "
         f"explained window x[:, start:start+{W}]",
         "Amplitude share   : per ECG, sum over time of |x - 0| per lead / 12-lead total (baseline zeros, as in IG)",
         "Methods           : guided_gradcam_abs and integrated_gradients (|IG|) shares as in 09; integrated_gradients_signed = "
@@ -157,7 +157,7 @@ def main():
     if list(saved.get("train_ecg_ids", [])) != train_ids or saved.get("n_train") != len(train_ids):
         fail("Stored training ecg_ids differ from folds 1 to 8 of run2.csv")
     mean, sd = saved["scaler_mean"], saved["scaler_sd"]
-    checks.append(f"Model source: {cfg.CNN2_MODEL_PT}; stored script 08_run2_cnn.py; stored training ecg_ids equal "
+    checks.append(f"Model source: {cfg.repo_path(cfg.CNN2_MODEL_PT)}; stored script 08_run2_cnn.py; stored training ecg_ids equal "
                   f"folds {cfg.TRAIN_FOLDS} of run2.csv (n_train {saved['n_train']}); stored mean {mean!r}, SD {sd!r} used")
     checks.append(cnn.source_guard(cfg.CNN2_MODEL_PT, saved, cnn.fold_frame(df, cfg.TRAIN_FOLDS)))
 

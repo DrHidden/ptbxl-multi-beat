@@ -1,0 +1,49 @@
+model_final.pt
+Written: 2026-11-12 11:38:37 by scripts/08_run2_cnn.py
+
+WHAT IT IS
+fcn_wang weights after epoch 50 (no checkpoint selection), trained from scratch on folds [1, 2, 3, 4, 5, 6, 7, 8] of the Run 2 cohort with class-weighted BCE (balanced). torch.save dict: state_dict, train_ecg_ids (sorted, 16958), n_train, cohort_file, scaler_mean, scaler_sd, script, epochs, torch_threads, class_weight, pos_weight, neg_weight (lists in OUTCOMES order). Load with torch.load(weights_only=True).
+n_train: 16958
+scaler_mean: -0.0008279874441968349
+scaler_sd: 0.23192272538564668
+Class weights (balanced, from folds [1, 2, 3, 4, 5, 6, 7, 8] labels, n 16958): pos {'NORM': 1.1305333333333334, 'MI': 1.9398307023564403, 'STTC': 2.0328458403260607, 'CD': 2.181373810136352, 'HYP': 4.012778040700426}, neg {'NORM': 0.8964897441319518, 'MI': 0.6736315245888616, 'STTC': 0.6630953311957457, 'CD': 0.6486879351235559, 'HYP': 0.5711687436847424}
+
+SETTINGS
+  CNN_LEADS = 12
+  CNN_SAMPLING_RATE_HZ = 100
+  WINDOW_SAMPLES = 250
+  WINDOW_STRIDE = 125
+  CONV_FILTERS = (128, 256, 128)
+  CONV_KERNELS = (8, 5, 3)
+  CONV_STRIDE = 1
+  CONV_BIAS = False
+  HEAD_POOLING = concat
+  HEAD_HIDDEN = 128
+  HEAD_DROPOUTS = (0.25, 0.5)
+  CHUNKIFY_TRAIN = False
+  BATCH_SIZE = 128
+  EPOCHS = 50
+  LOSS = binary_cross_entropy_with_logits
+  OPTIMIZER = AdamW
+  WEIGHT_DECAY = 0.01
+  MAX_LR = 0.01
+  ONECYCLE_PCT_START = 0.3
+  ONECYCLE_DIV_FACTOR = 25
+  ONECYCLE_FINAL_DIV_FACTOR = 10000.0
+  ONECYCLE_ANNEAL = cos
+  ONECYCLE_MOMENTUM = (0.95, 0.85)
+  ONECYCLE_BETA2 = 0.99
+  TEST_AGGREGATION = max
+  SEED = 50
+  TRAIN_FOLDS = [1, 2, 3, 4, 5, 6, 7, 8]
+  VALIDATION_FOLD = 9
+  TEST_FOLD = 10
+  CNN2_COHORT_CSV = data/cleaned/run2.csv
+  CNN2_THRESHOLD_RULE = youden
+  CNN2_RECORD_SAMPLES = 1000
+  CNN2_TORCH_THREADS = 6
+  CNN2_KEEP_AWAKE_GRACE_MINUTES = 15
+  CNN2_CLASS_WEIGHT = balanced
+  Architecture: fcn_wang (FcnWang from 02_run1_cnn.py), PyTorch default initialisation (as Run 1)
+  Normalisation: one mean and SD over all values of the Run 2 training-fold signals (folds 1 to 8), recomputed here; not taken from Run 1
+  Inputs: raw 12-lead 100 Hz signals only; age and sex are not inputs

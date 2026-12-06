@@ -1,0 +1,399 @@
+Run 2, Model 3: CNN attribution (Guided Grad-CAM abs, integrated gradients)
+Date run: 2026-11-12 12:15:03
+Script: scripts/09_run2_cnn_attribution.py (Python 3.13.14 at .venv/Scripts/python.exe, torch 2.15.0+cpu, threads 6, numpy 2.5.2, pandas 3.0.5, scipy 1.18.1)
+
+SETTINGS
+Model             : results/run2_cnn/model_final.pt (frozen; source checked)
+Fold              : 10; windows of 250 samples, stride 125; explained window = the one with the maximum sigmoid output for that class (first on ties)
+Target            : logit of the class
+Methods           : ['guided_gradcam_abs', 'integrated_gradients']
+Grad-CAM layer    : features.8 (last conv block after ReLU); map resized to 250 by linear interpolation (align_corners=False) when its length differs
+Guided backprop   : every nn.ReLU (4) replaced by a ReLU passing only positive gradients where the input was positive
+Guided Grad-CAM   : |guided backprop| x Grad-CAM map broadcast over 12 leads (Suh 2024, absolute-value variant)
+IG                : baseline zeros (training mean after normalisation), 400 intervals, trapezoid rule; |IG| for lead shares, agreement, randomisation and overlays
+IG completeness   : |sum(IG) - delta_logit| <= 0.05 x max(|delta_logit|, 0.1), delta_logit = logit(x) - logit(0), for >= 0.95 of explained windows (all positives); stop otherwise. IG points per chunk 51 (memory only); rule applied pooled across classes; per-class pass shares on true positives: NORM 1.000 (908/908), MI 0.896 (432/482), STTC 1.000 (464/464), CD 0.866 (363/419), HYP 1.000 (203/203)
+Grad-CAM caveats  : Guided Grad-CAM: 108 of 908 NORM true positives have all-zero maps and are excluded (n = 800). HYP Grad-CAM randomisation correlations are undefined for all 53 ECGs at step 7 and rest on 8 to 17 ECGs at steps 6, 9 and 10 (constant maps after randomisation; Pearson undefined).
+Lead share        : per ECG, sum over time of |attribution| per lead / 12-lead total; all-zero maps excluded (n_zero_map)
+Randomisation     : cascading, layers ['head.6', 'head.4', 'head.2', 'head.0', 'features.7', 'features.6', 'features.4', 'features.3', 'features.1', 'features.0']; each step torch.manual_seed(50) then reset_parameters() (BatchNorm: weight 1, bias 0, running stats reset)
+Draws             : numpy default_rng(50), classes in order ['NORM', 'MI', 'STTC', 'CD', 'HYP']: 3 examples, then 50 further, from true positives
+Torch threads     : 6; batch 8 windows (implementation choice)
+
+CHECKS
+Model source: results/run2_cnn/model_final.pt; stored script 08_run2_cnn.py; stored training ecg_ids equal folds [1, 2, 3, 4, 5, 6, 7, 8] of run2.csv (n_train 16958); stored mean -0.0008279874441968349, SD 0.23192272538564668 used
+Source guard: only results/run2_cnn/model_final.pt is accepted; the stored script name, training ecg_ids and class weights must match; stored class weights (balanced) equal those recomputed from folds [1, 2, 3, 4, 5, 6, 7, 8]: pos {'NORM': 1.1305333333333334, 'MI': 1.9398307023564403, 'STTC': 2.0328458403260607, 'CD': 2.181373810136352, 'HYP': 4.012778040700426}, neg {'NORM': 0.8964897441319518, 'MI': 0.6736315245888616, 'STTC': 0.6630953311957457, 'CD': 0.6486879351235559, 'HYP': 0.5711687436847424} (OK)
+Identity check: fold 10 probabilities (2143 ECGs x 5 classes) reproduced with 08's evaluation path equal fold10_predictions.csv exactly
+Explained window: max per-window sigmoid equals the stored probability for 10715 of 10715 ECG-class pairs; window starts [0, 125, 250, 375, 500, 625, 750]
+Grad-CAM layer output length: 249 samples; resized to 250 by linear interpolation
+IG completeness (400 steps; all 2774 explained windows, all positives): share with abs_diff <= 0.05 x max(|delta_logit|, 0.1) = 0.9560201874549387 (required >= 0.95); share under the plain 5% rule (rel_diff <= 0.05) = 0.9556596971881759; windows with |delta_logit| < 0.1: 27; rule applied pooled across classes; per-class pass shares on true positives: NORM 1.000 (908/908), MI 0.896 (432/482), STTC 1.000 (464/464), CD 0.866 (363/419), HYP 1.000 (203/203)
+  rel_diff min np.float64(2.8963623457032936e-06), median np.float64(0.004176500475961823), 95th percentile np.float64(0.04266865338485138), max np.float64(3.829867843762644); abs_diff max np.float64(0.24644410317335996); |delta_logit| min np.float64(0.010163426399230957), median np.float64(5.305378049612045)
+  NORM: n 955, share pass 1.0, share pass plain 1.0, |delta_logit| < 0.1: 0, rel_diff median 0.0029909662890036156, 95th pct 0.007312166851927311, max 0.014398334471511676
+  MI: n 549, share pass 0.9016393442622951, share pass plain 0.9016393442622951, |delta_logit| < 0.1: 9, rel_diff median 0.009142243533968147, 95th pct 0.08032574792442883, max 1.3218923668886726
+  STTC: n 520, share pass 0.9788461538461538, share pass plain 0.9788461538461538, |delta_logit| < 0.1: 6, rel_diff median 0.004106503824539895, 95th pct 0.01974903882677391, max 1.3600821021591134
+  CD: n 489, share pass 0.885480572597137, share pass plain 0.8834355828220859, |delta_logit| < 0.1: 12, rel_diff median 0.0070764654577389705, 95th pct 0.1150994513379537, max 3.829867843762644
+  HYP: n 261, share pass 0.9961685823754789, share pass plain 0.9961685823754789, |delta_logit| < 0.1: 0, rel_diff median 0.003555457313868079, 95th pct 0.01176321738418957, max 0.1505516371511225
+Positives explained per class (TP / FN): NORM 955 (908 / 47); MI 549 (482 / 67); STTC 520 (464 / 56); CD 489 (419 / 70); HYP 261 (203 / 58)
+
+LEAD IMPORTANCE, guided_gradcam_abs (true positives)
+class lead           mean_share             sd_share   n  n_zero_map
+ NORM    I  0.07382745564229064  0.03402292858718432 800         108
+ NORM   II  0.12945083578080055 0.044997650704238286 800         108
+ NORM  III  0.07578136067318803 0.030082012437511758 800         108
+ NORM  aVR  0.10381016927892926  0.03752265142552185 800         108
+ NORM  aVL 0.059444191903831746 0.030918864631709665 800         108
+ NORM  aVF  0.11417754693210469  0.04125875981406365 800         108
+ NORM   V1  0.13405117721785106  0.06036705145916546 800         108
+ NORM   V2 0.050862961427162165  0.02920416599395087 800         108
+ NORM   V3   0.0628951426313091   0.0313546532780782 800         108
+ NORM   V4  0.06832163318259685 0.031351003968018536 800         108
+ NORM   V5  0.07034616348316403  0.03977024133940642 800         108
+ NORM   V6  0.05703136184677191 0.029296382317265043 800         108
+   MI    I  0.07211745499538241 0.014835464357944193 482           0
+   MI   II  0.10442026054116761 0.017342257660218376 482           0
+   MI  III   0.0997006799628258 0.021380701549092298 482           0
+   MI  aVR  0.07872732331974348 0.014678399274046273 482           0
+   MI  aVL  0.08848464222462284 0.020192894297368987 482           0
+   MI  aVF  0.11092792049474953   0.0188035285929091 482           0
+   MI   V1  0.12848341556260925  0.03283922562761657 482           0
+   MI   V2  0.07235919572177578  0.01854821932110575 482           0
+   MI   V3  0.05026623137084862 0.012423246911775418 482           0
+   MI   V4 0.056016784202053235 0.013208474515476838 482           0
+   MI   V5  0.07806145465876792  0.02073296242738605 482           0
+   MI   V6  0.06043463694545352 0.013170535150224422 482           0
+ STTC    I  0.08250195800255171 0.021188122391286736 464           0
+ STTC   II  0.09378101170464097 0.023369396878887838 464           0
+ STTC  III  0.08739360170649199 0.020490330354428352 464           0
+ STTC  aVR  0.08386148939925867  0.01975827272866944 464           0
+ STTC  aVL  0.08506959706377325  0.02062378702048699 464           0
+ STTC  aVF  0.09553450870692635 0.023578902761834986 464           0
+ STTC   V1  0.14588813646429147  0.04329920620836753 464           0
+ STTC   V2  0.06840823456861511 0.017700787735165063 464           0
+ STTC   V3 0.051662593755450674 0.013889537981299757 464           0
+ STTC   V4  0.05173314282682587 0.014244173805313695 464           0
+ STTC   V5  0.08105446283362075 0.023505550972088236 464           0
+ STTC   V6  0.07311126296755313  0.01908391888444318 464           0
+   CD    I  0.06957354360520536 0.018009843734360972 419           0
+   CD   II  0.10463409855601848 0.024913439729471784 419           0
+   CD  III  0.09752765494316783 0.024936519905849032 419           0
+   CD  aVR  0.07689133721392645    0.015853616321025 419           0
+   CD  aVL  0.08491378527435284 0.019697835138770537 419           0
+   CD  aVF  0.11088615984528247  0.02782934494900853 419           0
+   CD   V1  0.14987767370157523 0.056586406118136014 419           0
+   CD   V2  0.06180282468057746  0.02047512381448954 419           0
+   CD   V3  0.05110389698709165 0.014913752687977271 419           0
+   CD   V4 0.055590358418510524 0.017091589023740056 419           0
+   CD   V5  0.07746106437503562 0.023117326349503566 419           0
+   CD   V6  0.05973760239925609 0.016970305581087423 419           0
+  HYP    I  0.08145233044061437 0.022760214411219407 203           0
+  HYP   II  0.09358195048687608 0.025797352644569924 203           0
+  HYP  III  0.08516717627920387 0.020349039765652107 203           0
+  HYP  aVR  0.08352449779027359 0.013819710271872267 203           0
+  HYP  aVL  0.08417002794180325 0.023230101762771876 203           0
+  HYP  aVF  0.09387104924298088 0.025645226153434536 203           0
+  HYP   V1  0.14828995935118455  0.04283092484279463 203           0
+  HYP   V2  0.06073865541957657 0.015727343052012108 203           0
+  HYP   V3  0.04491138753102742 0.010687645150804094 203           0
+  HYP   V4  0.04957085199213406   0.0120464455150235 203           0
+  HYP   V5  0.09851665308107238  0.03176145459166389 203           0
+  HYP   V6  0.07620546044325299  0.01997242775507675 203           0
+
+LEAD IMPORTANCE, integrated_gradients (true positives)
+class lead           mean_share             sd_share   n  n_zero_map
+ NORM    I  0.06277326873288092 0.015611894438314516 908           0
+ NORM   II  0.08794254493528593 0.021062024536221947 908           0
+ NORM  III  0.04915486966941541  0.02030035345997886 908           0
+ NORM  aVR  0.07285887440991076  0.01325059952247135 908           0
+ NORM  aVL  0.03796524611196433 0.015388480544243828 908           0
+ NORM  aVF 0.058765682250925454  0.02026030711944183 908           0
+ NORM   V1  0.11251407553401191 0.044000457562975874 908           0
+ NORM   V2  0.13893870594550015   0.0437093042177765 908           0
+ NORM   V3  0.09133193388009957 0.025367690911273895 908           0
+ NORM   V4  0.08382632014942294     0.02195626055491 908           0
+ NORM   V5  0.10686634392481754  0.03189402698894898 908           0
+ NORM   V6  0.09706213445576507  0.03547301686817519 908           0
+   MI    I   0.0584401418936744 0.020835006736869218 482           0
+   MI   II  0.07186687662478024 0.026417543609243456 482           0
+   MI  III  0.07151484241731244  0.03000596658457318 482           0
+   MI  aVR  0.05254468507386825 0.016296387978119563 482           0
+   MI  aVL  0.05629436323670415 0.023618300072553597 482           0
+   MI  aVF  0.06323083775829975  0.02475486415377876 482           0
+   MI   V1  0.10975681734229373  0.04381416274773043 482           0
+   MI   V2  0.15740435401332956 0.052058117746560696 482           0
+   MI   V3   0.1071284371871869  0.03837982093509525 482           0
+   MI   V4  0.08294969055091052 0.030544854680391968 482           0
+   MI   V5  0.08544553926645933 0.037752910802741194 482           0
+   MI   V6  0.08342341463518077  0.04386518309616503 482           0
+ STTC    I 0.057178659629334716 0.019889918595831252 464           0
+ STTC   II  0.07573904986437602 0.024655679403095265 464           0
+ STTC  III  0.05390312321185625 0.023003849881980513 464           0
+ STTC  aVR  0.06057924086769326 0.019375302488926802 464           0
+ STTC  aVL 0.043098048549363846  0.01926429142375105 464           0
+ STTC  aVF  0.05703786643026744 0.019083233884317527 464           0
+ STTC   V1  0.11868736329991512  0.04590319718955099 464           0
+ STTC   V2  0.14654028664381788 0.045372974579570666 464           0
+ STTC   V3   0.0831150031537511 0.030738201882148968 464           0
+ STTC   V4  0.07678045252942314 0.026513834664395653 464           0
+ STTC   V5  0.12089681655674465  0.04156750726567685 464           0
+ STTC   V6  0.10644408926345658  0.04220182238907023 464           0
+   CD    I  0.06028024175411957 0.023915885088117463 419           0
+   CD   II  0.07784340024966226 0.026327603863840743 419           0
+   CD  III   0.0595156034513431 0.024381540817049956 419           0
+   CD  aVR 0.059718964350315006 0.020205857742838586 419           0
+   CD  aVL  0.04667287653804869  0.02056557533002136 419           0
+   CD  aVF  0.06381375255832329 0.024265125294545855 419           0
+   CD   V1   0.1480815916563801  0.05387080161451993 419           0
+   CD   V2  0.14882448767917406  0.05167169179051283 419           0
+   CD   V3   0.0829007191727843 0.030238826072499527 419           0
+   CD   V4  0.07851609126527022 0.031265684817969756 419           0
+   CD   V5  0.09882607126219552  0.03752196587654014 419           0
+   CD   V6  0.07500620006238391  0.03948145704575988 419           0
+  HYP    I    0.058670361770954 0.023046583529195256 203           0
+  HYP   II  0.07156900720017353  0.02524115871307978 203           0
+  HYP  III  0.05600563237470272 0.025493959321469882 203           0
+  HYP  aVR  0.05633681899342834  0.01596478178603785 203           0
+  HYP  aVL 0.044190605570987904 0.022184445113923916 203           0
+  HYP  aVF 0.059660077104345635 0.024088463873405182 203           0
+  HYP   V1  0.15361248854946657  0.05854371261224434 203           0
+  HYP   V2  0.12184773365049974  0.03936065900695223 203           0
+  HYP   V3  0.07936269135535173 0.028359537809894156 203           0
+  HYP   V4  0.06697308644514409  0.02330138163135555 203           0
+  HYP   V5  0.13034222236776974   0.0541507571856369 203           0
+  HYP   V6  0.10142927461717602   0.0403976546885314 203           0
+
+LEAD IMPORTANCE, guided_gradcam_abs (all positives)
+class lead           mean_share             sd_share   n  n_zero_map
+ NORM    I  0.07409615571345449   0.0339610343662139 830         125
+ NORM   II   0.1284522352932653  0.04516785960569195 830         125
+ NORM  III   0.0759458016973204 0.030126163488347926 830         125
+ NORM  aVR  0.10348206188872176 0.037249080410141994 830         125
+ NORM  aVL  0.06000596505765152  0.03140781364923876 830         125
+ NORM  aVF  0.11346186191473397  0.04133648520488926 830         125
+ NORM   V1  0.13347201052257046  0.06067142719926458 830         125
+ NORM   V2 0.050960848663942765 0.029478425998229134 830         125
+ NORM   V3  0.06275834905284347 0.031720791089728126 830         125
+ NORM   V4  0.06804165331984878 0.031324897637897156 830         125
+ NORM   V5  0.07121944966286735  0.04030706640298823 830         125
+ NORM   V6  0.05810360721277972  0.03009128579987583 830         125
+   MI    I  0.07330286806537545 0.015637748626860598 549           0
+   MI   II   0.1054543369697114  0.01772870725673418 549           0
+   MI  III  0.09918354608937394 0.021075619862930828 549           0
+   MI  aVR  0.08024477657069948 0.015194402790477861 549           0
+   MI  aVL  0.08837953324667733 0.020109219097031523 549           0
+   MI  aVF  0.11108371037548337  0.01870101329066411 549           0
+   MI   V1  0.12778860744356374  0.03259799887151208 549           0
+   MI   V2  0.07157421755390601 0.018078672624738647 549           0
+   MI   V3 0.049812424012879004 0.012329110875172987 549           0
+   MI   V4  0.05514616166503008 0.013127875524711773 549           0
+   MI   V5  0.07746512522135224 0.020221542606923448 549           0
+   MI   V6 0.060564692785947956 0.012965816052785526 549           0
+ STTC    I  0.08238506526919553 0.021093010960123813 520           0
+ STTC   II  0.09425513939407718 0.023344792909221115 520           0
+ STTC  III    0.088086390859936  0.02047341523840368 520           0
+ STTC  aVR  0.08374880568435512 0.019627927616284135 520           0
+ STTC  aVL  0.08539184843354031 0.021133797245719274 520           0
+ STTC  aVF  0.09629510258862517 0.023219763918952387 520           0
+ STTC   V1  0.14576860288234747  0.04210154340696755 520           0
+ STTC   V2  0.06846041405391766 0.017753143190976914 520           0
+ STTC   V3 0.051511237197038574 0.014000748836481816 520           0
+ STTC   V4 0.051556369213053545  0.01394961286918481 520           0
+ STTC   V5  0.08035742942497853 0.023163683638318704 520           0
+ STTC   V6  0.07218359499893492 0.018667083485950486 520           0
+   CD    I  0.07045632175381113  0.01862217792155192 489           0
+   CD   II  0.10409384251404985 0.024944568419085985 489           0
+   CD  III  0.09713499483984346 0.024820054813894203 489           0
+   CD  aVR  0.07756283554541052 0.016716189612180327 489           0
+   CD  aVL  0.08471970300464782  0.02050065479924156 489           0
+   CD  aVF  0.11038039131243901 0.027354330874055734 489           0
+   CD   V1  0.14698863251376315  0.05553302153772491 489           0
+   CD   V2  0.06254623467314653  0.02040778839038895 489           0
+   CD   V3 0.051030857255832916  0.01654127844511137 489           0
+   CD   V4  0.05604154148321181 0.017785070064048256 489           0
+   CD   V5  0.07842542378744684 0.025474978233404735 489           0
+   CD   V6 0.060619221316396944 0.017601267264519545 489           0
+  HYP    I   0.0799323433969363 0.022194155290035836 261           0
+  HYP   II  0.09753064560409694 0.025719011783197895 261           0
+  HYP  III   0.0852104670795144  0.01942961374347723 261           0
+  HYP  aVR  0.08539859995299687  0.01351077679607594 261           0
+  HYP  aVL  0.08202406755455646 0.022042936613015575 261           0
+  HYP  aVF  0.09677459595555007 0.025388860820916428 261           0
+  HYP   V1    0.147405859064518 0.041562773766110915 261           0
+  HYP   V2  0.06149965239381077 0.015247950476272091 261           0
+  HYP   V3  0.04398173987869925 0.010055624573798756 261           0
+  HYP   V4 0.049244608220629156  0.01198021019964362 261           0
+  HYP   V5  0.09611857868905065  0.03060869707206833 261           0
+  HYP   V6  0.07487884220964114 0.019101300725835272 261           0
+
+LEAD IMPORTANCE, integrated_gradients (all positives)
+class lead           mean_share             sd_share   n  n_zero_map
+ NORM    I  0.06276016610612657 0.015787018827805054 955           0
+ NORM   II   0.0880783419348383  0.02133202828951209 955           0
+ NORM  III  0.04958391007537788 0.020414948274852702 955           0
+ NORM  aVR  0.07273207507410968  0.01328524387484111 955           0
+ NORM  aVL 0.038214324974970106 0.015454686487260462 955           0
+ NORM  aVF  0.05915957098789084  0.02057957172747934 955           0
+ NORM   V1  0.11214171634064551 0.043780756986142665 955           0
+ NORM   V2  0.13877416752192068  0.04334948063394727 955           0
+ NORM   V3  0.09107701741115853 0.025217095829409446 955           0
+ NORM   V4  0.08362133715037498  0.02187210393620649 955           0
+ NORM   V5  0.10685195557694936  0.03181959072707852 955           0
+ NORM   V6  0.09700541684563756  0.03593786124945906 955           0
+   MI    I  0.05956582421031241 0.021487917498586445 549           0
+   MI   II  0.07394462494762936 0.027459684613549022 549           0
+   MI  III   0.0727014068445682 0.030140959884834496 549           0
+   MI  aVR  0.05387683326018262 0.016815601131628555 549           0
+   MI  aVL  0.05743651365297123 0.024233942806148077 549           0
+   MI  aVF  0.06421263197448132  0.02522642693870308 549           0
+   MI   V1  0.10892894964308215 0.044413977463487166 549           0
+   MI   V2  0.15508006664034807  0.05140492831128226 549           0
+   MI   V3  0.10588349060199923  0.03779226600540739 549           0
+   MI   V4  0.08175549508793718 0.029872839829239054 549           0
+   MI   V5  0.08427741659093482 0.036722884380080055 549           0
+   MI   V6  0.08233674654555338  0.04274675730379024 549           0
+ STTC    I  0.05744769247674203 0.019832745947225464 520           0
+ STTC   II   0.0755754493793281 0.024205736598288608 520           0
+ STTC  III 0.054346644099596185  0.02289498076735026 520           0
+ STTC  aVR  0.06059933584932202 0.019044595180366927 520           0
+ STTC  aVL 0.043456176268274395  0.01917609043771212 520           0
+ STTC  aVF  0.05725131179764445 0.018711472206138915 520           0
+ STTC   V1  0.11832539198001388 0.045253305460956496 520           0
+ STTC   V2  0.14729523594833985  0.04490019502730049 520           0
+ STTC   V3  0.08366082261608752 0.030718119316152093 520           0
+ STTC   V4  0.07713231644536965  0.02586634237130749 520           0
+ STTC   V5  0.12022664189067403  0.04029842410855276 520           0
+ STTC   V6  0.10468298124860786  0.04168918582712662 520           0
+   CD    I 0.061602175416266815 0.024766595766142853 489           0
+   CD   II  0.07994755696386212 0.026413469421555254 489           0
+   CD  III  0.05797317262514678 0.024227931546927494 489           0
+   CD  aVR  0.06278558360355932  0.02195361239426223 489           0
+   CD  aVL 0.045820833440573853  0.02032369167297255 489           0
+   CD  aVF  0.06340284334151629  0.02406065842430229 489           0
+   CD   V1  0.14416462269997332  0.05310577790671105 489           0
+   CD   V2  0.14753549214211376 0.052893070410713394 489           0
+   CD   V3  0.08247834422325964 0.030752131075244615 489           0
+   CD   V4  0.07875165113895428 0.030664085473587063 489           0
+   CD   V5   0.0988205234584427  0.03651317071841621 489           0
+   CD   V6  0.07671720094633115  0.03893797296955386 489           0
+  HYP    I 0.057880502855132486  0.02240085529232602 261           0
+  HYP   II  0.07564559612165159 0.025784090609989502 261           0
+  HYP  III  0.05674042822669652  0.02539547847415987 261           0
+  HYP  aVR  0.05833707470100351 0.016438343538734884 261           0
+  HYP  aVL  0.04335016682724401  0.02111928825312221 261           0
+  HYP  aVF  0.06217477542212697 0.025096921431889244 261           0
+  HYP   V1   0.1497732030728664  0.05785732442933676 261           0
+  HYP   V2  0.12508220865699618  0.04187632532293799 261           0
+  HYP   V3  0.07968184634887815 0.027225436182317493 261           0
+  HYP   V4  0.06815846448135192  0.02348396026354364 261           0
+  HYP   V5  0.12560897645507998  0.05294560561320554 261           0
+  HYP   V6  0.09756675683097228  0.04056862969241101 261           0
+
+AGREEMENT (true positives)
+class   n   pearson_map_median       pearson_map_q1      pearson_map_q3  pearson_map_n_undefined  spearman_shares_median   spearman_shares_q1  spearman_shares_q3  spearman_shares_n_undefined
+ NORM 908 0.023838606885731518 0.005879428816259949 0.04727048941149377                      108     0.06293706293706294 -0.16783216783216784  0.2867132867132868                          108
+   MI 482   0.1779135614050244  0.10812649198869016 0.27414715227352454                        0      0.1013986013986014  -0.1328671328671329 0.35664335664335667                            0
+ STTC 464  0.32417979246683687  0.23554728143077863  0.4147367293974846                        0      0.1433566433566434 -0.07867132867132867 0.39860139860139865                            0
+   CD 419  0.25780810056824244  0.15399758316258622  0.3574253082762543                        0     0.20979020979020982 -0.03146853146853147  0.4265734265734266                            0
+  HYP 203   0.3028852152981544  0.16312261824183083  0.4213636577113809                        0     0.35664335664335667  0.19230769230769232  0.5314685314685316                            0
+
+RANDOMISATION CHECK
+class               method  step layer_randomised         mean_pearson  n  n_undefined
+ NORM   guided_gradcam_abs     1           head.6  0.03668327544856185 53            5
+ NORM integrated_gradients     1           head.6   0.6719713709484308 53            0
+   MI   guided_gradcam_abs     1           head.6  0.39505963548225154 53            0
+   MI integrated_gradients     1           head.6    0.570868513356733 53            0
+ STTC   guided_gradcam_abs     1           head.6  0.28820515528128005 53            0
+ STTC integrated_gradients     1           head.6   0.6118199973195219 53            0
+   CD   guided_gradcam_abs     1           head.6    0.687507843228282 53            0
+   CD integrated_gradients     1           head.6   0.6561364261446232 53            0
+  HYP   guided_gradcam_abs     1           head.6  0.36845775607879466 53            0
+  HYP integrated_gradients     1           head.6   0.6676034993800094 53            0
+ NORM   guided_gradcam_abs     2           head.4  0.02195179045477731 53            5
+ NORM integrated_gradients     2           head.4   0.7031467335042375 53            0
+   MI   guided_gradcam_abs     2           head.4   0.3549285492564397 53            0
+   MI integrated_gradients     2           head.4   0.6138981603447987 53            0
+ STTC   guided_gradcam_abs     2           head.4   0.3297529216120141 53            0
+ STTC integrated_gradients     2           head.4   0.6138712369829218 53            0
+   CD   guided_gradcam_abs     2           head.4   0.7665199707297055 53            0
+   CD integrated_gradients     2           head.4   0.7996812655962843 53            0
+  HYP   guided_gradcam_abs     2           head.4  0.43284963483650596 53            0
+  HYP integrated_gradients     2           head.4   0.6462678720516823 53            0
+ NORM   guided_gradcam_abs     3           head.2   0.3878899926164346 53            5
+ NORM integrated_gradients     3           head.2   0.5964426673251156 53            0
+   MI   guided_gradcam_abs     3           head.2    0.442319904013711 53            0
+   MI integrated_gradients     3           head.2   0.5629706737562497 53            0
+ STTC   guided_gradcam_abs     3           head.2  0.30469110481132955 53            2
+ STTC integrated_gradients     3           head.2   0.6010414242489003 53            0
+   CD   guided_gradcam_abs     3           head.2    0.464544637898202 53            0
+   CD integrated_gradients     3           head.2   0.5798696181181977 53            0
+  HYP   guided_gradcam_abs     3           head.2  0.30265969122077757 53            0
+  HYP integrated_gradients     3           head.2   0.6134899485478893 53            0
+ NORM   guided_gradcam_abs     4           head.0  0.23969070872198195 53            5
+ NORM integrated_gradients     4           head.0   0.6316135042245126 53            0
+   MI   guided_gradcam_abs     4           head.0   0.1857482342393663 53            0
+   MI integrated_gradients     4           head.0   0.5356413225054132 53            0
+ STTC   guided_gradcam_abs     4           head.0   0.1710258391701174 53            0
+ STTC integrated_gradients     4           head.0   0.5932418852635083 53            0
+   CD   guided_gradcam_abs     4           head.0   0.3799661184845352 53            0
+   CD integrated_gradients     4           head.0   0.5938429270341602 53            0
+  HYP   guided_gradcam_abs     4           head.0  0.27456879699383313 53            1
+  HYP integrated_gradients     4           head.0   0.6150525133843977 53            0
+ NORM   guided_gradcam_abs     5       features.7 0.025980014128810958 53            5
+ NORM integrated_gradients     5       features.7   0.5627279571969064 53            0
+   MI   guided_gradcam_abs     5       features.7  0.23455117000738224 53            0
+   MI integrated_gradients     5       features.7   0.4898595754434818 53            0
+ STTC   guided_gradcam_abs     5       features.7   0.1293908475635248 53            0
+ STTC integrated_gradients     5       features.7   0.5885696817374632 53            0
+   CD   guided_gradcam_abs     5       features.7  0.43722822533894157 53            0
+   CD integrated_gradients     5       features.7   0.5797041897608284 53            0
+  HYP   guided_gradcam_abs     5       features.7  0.17686572373479853 53            0
+  HYP integrated_gradients     5       features.7   0.5996483210307819 53            0
+ NORM   guided_gradcam_abs     6       features.6  0.03483171453445166 53            5
+ NORM integrated_gradients     6       features.6   0.5513516541291561 53            0
+   MI   guided_gradcam_abs     6       features.6  0.13122222122832403 53            0
+   MI integrated_gradients     6       features.6   0.5084358167679228 53            0
+ STTC   guided_gradcam_abs     6       features.6  0.32251539514355176 53            0
+ STTC integrated_gradients     6       features.6   0.5298831709530868 53            0
+   CD   guided_gradcam_abs     6       features.6  0.25705184137319836 53            0
+   CD integrated_gradients     6       features.6   0.5405241876044333 53            0
+  HYP   guided_gradcam_abs     6       features.6 0.013264265688179957 53           36
+  HYP integrated_gradients     6       features.6   0.6200253659501455 53            0
+ NORM   guided_gradcam_abs     7       features.4   0.0557395856603207 53            5
+ NORM integrated_gradients     7       features.4   0.5368440822980582 53            0
+   MI   guided_gradcam_abs     7       features.4  0.06174881490808082 53            0
+   MI integrated_gradients     7       features.4   0.5108680982415242 53            0
+ STTC   guided_gradcam_abs     7       features.4  0.13748552891374372 53            0
+ STTC integrated_gradients     7       features.4   0.5293844206438705 53            0
+   CD   guided_gradcam_abs     7       features.4   0.3767148020730213 53            0
+   CD integrated_gradients     7       features.4   0.5307655731508172 53            0
+  HYP   guided_gradcam_abs     7       features.4                      53           53
+  HYP integrated_gradients     7       features.4   0.5894555948371824 53            0
+ NORM   guided_gradcam_abs     8       features.3  0.07445705127459096 53            5
+ NORM integrated_gradients     8       features.3    0.535416861269748 53            0
+   MI   guided_gradcam_abs     8       features.3  0.16090693493581246 53            0
+   MI integrated_gradients     8       features.3   0.5282255369802984 53            0
+ STTC   guided_gradcam_abs     8       features.3  0.39959844512603765 53            0
+ STTC integrated_gradients     8       features.3   0.5379029293479584 53            0
+   CD   guided_gradcam_abs     8       features.3  0.27860559419251407 53            0
+   CD integrated_gradients     8       features.3   0.5427249891756556 53            0
+  HYP   guided_gradcam_abs     8       features.3  0.03850048846666288 53            3
+  HYP integrated_gradients     8       features.3   0.5815794479940978 53            0
+ NORM   guided_gradcam_abs     9       features.1 0.030949912838592563 53            5
+ NORM integrated_gradients     9       features.1   0.5295157940424791 53            0
+   MI   guided_gradcam_abs     9       features.1  0.17045294693363758 53            0
+   MI integrated_gradients     9       features.1   0.5143041979309586 53            0
+ STTC   guided_gradcam_abs     9       features.1   0.4053248260628542 53            0
+ STTC integrated_gradients     9       features.1   0.5663112372457562 53            0
+   CD   guided_gradcam_abs     9       features.1  0.17948183826061362 53            0
+   CD integrated_gradients     9       features.1   0.5309132874798277 53            0
+  HYP   guided_gradcam_abs     9       features.1 0.012536913373978362 53           43
+  HYP integrated_gradients     9       features.1   0.5887533008978542 53            0
+ NORM   guided_gradcam_abs    10       features.0 0.004673836663527234 53            5
+ NORM integrated_gradients    10       features.0   0.4954466434911706 53            0
+   MI   guided_gradcam_abs    10       features.0  0.11278613016091187 53            0
+   MI integrated_gradients    10       features.0  0.49081520093074094 53            0
+ STTC   guided_gradcam_abs    10       features.0   0.3647057109184771 53            0
+ STTC integrated_gradients    10       features.0   0.5477276427305534 53            0
+   CD   guided_gradcam_abs    10       features.0  0.15058870987313744 53            0
+   CD integrated_gradients    10       features.0   0.5143657361725663 53            0
+  HYP   guided_gradcam_abs    10       features.0  0.05124586511968315 53           45
+  HYP integrated_gradients    10       features.0   0.5647539970752533 53            0
+
+Run time: 5615.3 s (93.6 min)

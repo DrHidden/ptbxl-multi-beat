@@ -1,0 +1,2 @@
+outcome,combination,learning_rate,max_depth,subsample,colsample_bytree,min_child_weight,AUROC_mean,AUROC_sd,n_combinations_tied
+lvh_label,8,0.06889043246563029,4,0.631740016804868,0.6516176626291976,5.85251486471838,0.9669503494432583,0.0033904445939069343,1

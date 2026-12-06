@@ -1,5 +1,4 @@
 metrics_fold9.csv
-Written: 2026-11-08 12:50:55 by scripts/03_run2_baseline.py
 
 WHAT IT IS
 Fold 9 metrics per superclass: AUROC, AUPRC (average precision), and at the fold 9 Youden threshold: sensitivity, specificity, TP, FP, TN, FN. Macro row: unweighted mean of the 5 AUROCs and of the 5 AUPRCs; other macro cells empty.
@@ -20,4 +19,4 @@ Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties ->
 Seed              : 50
 Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
 AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
-Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv
+Cohort file       : data/cleaned/run2.csv

@@ -1,0 +1,8 @@
+resamples_lvh_fold10.npz
+
+Patient-level bootstrap draws for the fold 10 LVH evaluation set, drawn once with numpy default_rng(LVH_BOOT_SEED = 50) and reused by every table in 18_lvh_agreement.py and 19_lvh_gee_sensitivity.py. Patients are resampled with replacement within each sex, each sex keeping its own patient count, so sex comparisons follow the two-sample bootstrap. All ECGs of a drawn patient enter together. PER-PATIENT DATA: never committed.
+
+Arrays: draws (10000 x 1625, int32), patient_id (1625), sex, seed, fold.
+Patients per sex: male 823, female 802
+
+LVH_BOOT_N = 10000, LVH_BOOT_UNIT = patient_id, LVH_BOOT_STRATA = sex, LVH_BOOT_CI = (2.5, 97.5)

@@ -194,7 +194,7 @@ def header_block(title, output_name, inputs, started):
     for label, info in inputs:
         lines += [
             f"- {label}",
-            f"    path: {info['path']}",
+            f"    path: {cfg.repo_path(info['path'])}",
             f"    size: {info['bytes']} bytes",
             f"    sha256: {info['sha256']}",
             f"    checksum: {info['checksum']}",
@@ -261,7 +261,7 @@ def build_notes_features(started, inputs, counts_dict):
         "",
         "SOURCE",
         "File: features/12sl_features.csv, PTB-XL comprehensive 12SL feature dataset, version 1.0.1",
-        f"Path: {src['path']}",
+        f"Path: {cfg.repo_path(src['path'])}",
         f"Size: {src['bytes']} bytes",
         f"sha256: {src['sha256']}",
         f"Checksum: {src['checksum']}",

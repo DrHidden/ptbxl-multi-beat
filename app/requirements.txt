@@ -1,0 +1,9 @@
+# Layer 3 case-gallery app (app/build_cases.py, app/app.py).
+# Exact versions installed in .venv on this machine. Python 3.13.14.
+# streamlit was the only package missing; the other four were already installed for the analysis
+# scripts and are pinned here to the versions the app was tested against.
+streamlit==1.67.0
+wfdb==4.3.1
+pandas==3.0.5
+numpy==2.5.2
+matplotlib==3.11.2

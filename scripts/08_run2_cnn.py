@@ -427,7 +427,9 @@ def fold9_thresholds(val, val_probs):
 
 # ---------------------------------------------------------------- 3. notes and report
 def settings_lines():
-    return [f"  {n} = {getattr(cfg, n)}" for n in SETTING_NAMES] + [
+    # A path setting is shown by its place in the repository (config.repo_path), never in full.
+    return [f"  {n} = {cfg.repo_path(v) if isinstance(v, Path) else v}"
+            for n, v in ((n, getattr(cfg, n)) for n in SETTING_NAMES)] + [
         "  Architecture: fcn_wang (FcnWang from 02_run1_cnn.py), PyTorch default initialisation (as Run 1)",
         "  Normalisation: one mean and SD over all values of the Run 2 training-fold signals (folds 1 to 8), "
         "recomputed here; not taken from Run 1",
@@ -455,7 +457,7 @@ def header_lines(started, mode):
     return ["Run 2, Model 3: CNN (fcn_wang, trained from scratch on the Run 2 cohort)",
             f"Mode: {mode}",
             f"Date run: {started:%Y-%m-%d %H:%M:%S}",
-            f"Script: scripts/{SCRIPT_NAME} (Python {platform.python_version()} at {sys.executable}, "
+            f"Script: scripts/{SCRIPT_NAME} (Python {platform.python_version()} at {cfg.repo_path(sys.executable)}, "
             f"torch {torch.__version__}, threads {torch.get_num_threads()}, pandas {pd.__version__}, numpy {np.__version__})"]
 
 
@@ -715,7 +717,7 @@ def run_full(started):
                       f"threshold (plot_curves copied unchanged from 04_run2_lasso.py).")
 
     lines = ["", "=" * 80] + header_lines(started[0], f"full (fold {cfg.TEST_FOLD} evaluated once; no retraining)") + [
-        f"Model loaded: {MODEL_PT} (stored training count n_train {saved['n_train']})"] + \
+        f"Model loaded: {MODEL_REL} (stored training count n_train {saved['n_train']})"] + \
         [f"Check: {c}" for c in checks] + [
         f"Test rows (fold {cfg.TEST_FOLD}): {len(test)}",
         f"Patients shared between test fold and other folds: "

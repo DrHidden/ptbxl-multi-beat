@@ -1,0 +1,38 @@
+randomised_excess_difference.csv
+Written: 2026-11-13 10:49:29 by scripts/12_randomised_excess.py
+
+WHAT IT IS
+Per class and lead: difference = mean over ECGs of (trained excess - randomised excess), trained excess = trained signed-IG share - amplitude share (10), randomised excess = randomised signed-IG share - amplitude share; ECGs with both share vectors defined (n, from n_patients patients). mean_trained_excess and mean_randomised_excess over the same ECGs. 95% percentile interval from 2000 patient-level bootstrap resamples.
+
+ROWS AND COLUMNS
+Rows: 60
+Columns: class, lead, n, n_patients, mean_trained_excess, mean_randomised_excess, difference, ci_low, ci_high, n_boot
+
+CHECKS
+Model source: results/run2_cnn/model_final.pt; stored script 08_run2_cnn.py; stored training ecg_ids equal folds [1, 2, 3, 4, 5, 6, 7, 8] of run2.csv (n_train 16958); stored mean -0.0008279874441968349, SD 0.23192272538564668 used
+Source guard: only results/run2_cnn/model_final.pt is accepted; the stored script name, training ecg_ids and class weights must match; stored class weights (balanced) equal those recomputed from folds [1, 2, 3, 4, 5, 6, 7, 8]: pos {'NORM': 1.1305333333333334, 'MI': 1.9398307023564403, 'STTC': 2.0328458403260607, 'CD': 2.181373810136352, 'HYP': 4.012778040700426}, neg {'NORM': 0.8964897441319518, 'MI': 0.6736315245888616, 'STTC': 0.6630953311957457, 'CD': 0.6486879351235559, 'HYP': 0.5711687436847424} (OK)
+Identity check: fold 10 probabilities (2143 ECGs x 5 classes) reproduced with 08's evaluation path equal fold10_predictions.csv exactly
+Step-2 check NORM: signed-map mean Pearson 0.021836119863584223 (n_undefined 0) vs signed_ig_randomisation.csv step 10 (features.0) 0.021836119863584223 (n_undefined 0)
+Step-2 check MI: signed-map mean Pearson 0.0236047999952148 (n_undefined 0) vs signed_ig_randomisation.csv step 10 (features.0) 0.0236047999952148 (n_undefined 0)
+Step-2 check STTC: signed-map mean Pearson 0.06801609951793294 (n_undefined 0) vs signed_ig_randomisation.csv step 10 (features.0) 0.06801609951793294 (n_undefined 0)
+Step-2 check CD: signed-map mean Pearson -0.048578434349112944 (n_undefined 0) vs signed_ig_randomisation.csv step 10 (features.0) -0.048578434349112944 (n_undefined 0)
+Step-2 check HYP: signed-map mean Pearson -0.17060533178555334 (n_undefined 0) vs signed_ig_randomisation.csv step 10 (features.0) -0.17060533178555334 (n_undefined 0)
+Step-2 check passed: for every class the signed-map mean Pearson and n_undefined_pearson over the 53 ECGs equal step 10 of signed_ig_randomisation.csv exactly (233.7 s)
+NORM: 908 true positives (832 patients); windows equal the recomputed argmax; per_ecg_amplitude_and_signed_ig_shares.csv ecg_id/window_start order, amplitude shares and trained signed-IG shares equal values recomputed here; undefined shares: randomised 0, trained 0
+MI: 482 true positives (418 patients); windows equal the recomputed argmax; per_ecg_amplitude_and_signed_ig_shares.csv ecg_id/window_start order, amplitude shares and trained signed-IG shares equal values recomputed here; undefined shares: randomised 0, trained 0
+STTC: 464 true positives (424 patients); windows equal the recomputed argmax; per_ecg_amplitude_and_signed_ig_shares.csv ecg_id/window_start order, amplitude shares and trained signed-IG shares equal values recomputed here; undefined shares: randomised 0, trained 0
+CD: 419 true positives (367 patients); windows equal the recomputed argmax; per_ecg_amplitude_and_signed_ig_shares.csv ecg_id/window_start order, amplitude shares and trained signed-IG shares equal values recomputed here; undefined shares: randomised 0, trained 0
+HYP: 203 true positives (192 patients); windows equal the recomputed argmax; per_ecg_amplitude_and_signed_ig_shares.csv ecg_id/window_start order, amplitude shares and trained signed-IG shares equal values recomputed here; undefined shares: randomised 0, trained 0
+
+SETTINGS
+Model             : results/run2_cnn/model_final.pt (frozen; 09 source guard)
+Randomised model  : deep copy of the trained model; for each layer of ['head.6', 'head.4', 'head.2', 'head.0', 'features.7', 'features.6', 'features.4', 'features.3', 'features.1', 'features.0'] in order, torch.manual_seed(50) then reset_parameters() (= step 10 of the cascade in 09 and 11)
+ECGs              : every fold 10 true positive per class (tp = 1 in attr_integrated_gradients_<class>.npz), on 09's explained window (argmax per-window sigmoid)
+IG                : 09 Explainer.integrated_gradients, baseline zeros, 400 intervals, trapezoid rule, chunks of 51 points, batches of 8 windows; target = class logit
+IG completeness   : (09) rule applied pooled across classes; per-class pass shares on true positives: NORM 1.000 (908/908), MI 0.896 (432/482), STTC 1.000 (464/464), CD 0.866 (363/419), HYP 1.000 (203/203)
+Signed shares     : |sum over time of signed IG| per lead / sum over leads (10 shares_signed); zero total -> NaN
+Trained / amp     : trained signed-IG shares and amplitude shares from per_ecg_amplitude_and_signed_ig_shares.csv (10), checked against values recomputed here
+Randomised excess : mean randomised share - mean amplitude share over the ECGs with defined randomised shares
+Difference        : per ECG (trained share - amp share) - (randomised share - amp share), averaged over ECGs with both share vectors defined; mean_trained_excess and mean_randomised_excess are over the same ECGs
+Bootstrap         : 2000 patient-level resamples per class (10 patient_boot: true-positive patients, unique patient_id ascending, drawn with replacement, as many draws as patients, all of each drawn patient's true positives included); one numpy default_rng(50), classes in order ['NORM', 'MI', 'STTC', 'CD', 'HYP']; 95% interval = 2.5th and 97.5th percentiles; within a resample, ECGs with an undefined share vector are dropped
+Torch threads     : 6

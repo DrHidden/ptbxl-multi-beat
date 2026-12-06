@@ -1,0 +1,19 @@
+lvh_sensitivity.csv
+
+Every sensitivity analysis of rule F beside the primary scenario, on the same frozen models and the same fold 9 thresholds: the rule E10 measures per source, overall and within each sex, plus the sex gap in the two discordance proportions. Intervals come from the same saved patient resamples as the primary tables. Aggregate only.
+
+Rows: 1015 (excluding the header). Columns: 14.
+Columns: scenario, scenario_note, stratum_kind, stratum, source, n_ecgs, n_patients, cardiologist_positives, measure, estimate, ci_low, ci_high, n_skipped, flag_unreliable
+
+
+Settings (config.py section 21)
+  sources                = ['Sokolow-Lyon', 'R in aVL', 'Cornell voltage', 'Peguero-Lo Presti', '12SL', 'XGBoost', 'CNN']
+  GEE family / link      = binomial / logit
+  GEE correlation        = exchangeable, clustered by patient_id
+  GEE references         = source 'Sokolow-Lyon', sex 0 (male), age band '18 to 39'
+  label cuts             = 50 (primary), [80, 100] (sensitivity)
+  12SL wide rule         = ['LVH', 'LVH2', 'BIVH', 'QRSV', 'LVH3']
+  one ECG per patient    = numpy default_rng(50), patients in ascending patient_id, one ECG drawn uniformly per patient
+  LVH_BOOT_N             = 10000, seed 50, CI (2.5, 97.5), skip flag 0.05
+  No model is refitted and no threshold is changed in this script.
+  statsmodels 0.15.0 (pinned in requirements.txt)

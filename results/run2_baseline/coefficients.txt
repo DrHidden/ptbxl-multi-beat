@@ -1,5 +1,4 @@
 coefficients.csv
-Written: 2026-11-08 12:50:55 by scripts/03_run2_baseline.py
 
 WHAT IT IS
 Coefficients per superclass: intercept and the 4 standardised coefficients (per 1 SD of the feature in folds [1, 2, 3, 4, 5, 6, 7, 8]), odds ratio per 1 SD = exp(coefficient). train_mean and train_sd are the scaler's mean and SD (population SD, ddof = 0) on the training folds. The intercept has no odds ratio per 1 SD (empty). Fitted with class_weight = balanced, so the intercept reflects the reweighted classes. n_iter: lbfgs iterations to convergence.
@@ -21,4 +20,4 @@ Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties ->
 Seed              : 50
 Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
 AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
-Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv
+Cohort file       : data/cleaned/run2.csv

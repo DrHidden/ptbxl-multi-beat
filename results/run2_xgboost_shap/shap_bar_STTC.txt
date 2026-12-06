@@ -1,0 +1,17 @@
+shap_bar_STTC.png
+Written: 2026-11-10 11:02:49 by scripts/06_run2_xgboost_shap.py
+
+WHAT IT IS
+STTC: horizontal bars of mean |SHAP| (log-odds) for the top 20 features on fold 10, rank 1 at the top. Values are those in shap_top20.csv.
+
+SETTINGS
+Models            : results/run2_xgboost/models/xgb_<class>.json (frozen, from 05_run2_xgboost.py), classes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Fold              : 10 (SHAP_FOLD = TEST_FOLD)
+Inputs            : config.XGB_INPUTS = FEATURES_DISTINCT, 772 columns, same order as training
+Method            : exact TreeSHAP, booster.predict(DMatrix, pred_contribs=True, iteration_range=(0, best_iteration + 1)); best_iteration from best_params.csv
+Scale             : log-odds (SHAP values + bias = output_margin)
+Additivity tol    : 0.0001 absolute
+Top N             : 20; ties -> earlier feature in FEATURES_DISTINCT order
+LASSO importance  : |coefficient| from results/run2_lasso/coefficients.csv, each DUPLICATES pair (dropped, kept) merged as |coef_dropped + coef_kept| under the kept name (772 names)
+Spearman          : scipy.stats.spearmanr (average ranks for ties), mean |SHAP| vs LASSO |coefficient|
+Cohort file       : data/cleaned/run2.csv

@@ -1,0 +1,25 @@
+norm_contradictions.csv
+Built: 2026-12-05 19:52:41 by scripts/26_norm_contradictions.py
+
+WHAT IT IS: fold 10 ECGs on which NORM and at least one disease class (MI, STTC, CD, HYP) are both positive. One row per model, called at its saved fold 9 thresholds, and one row for the cardiologists' labels. Descriptive. Counts only, no per-ECG row.
+
+ROWS: 3 (excluding the header). COLUMNS:
+  source: the model, or the cardiologist labels
+  n_ecgs: fold 10 ECGs
+  n_norm_positive: ECGs with NORM positive
+  n_norm_and_disease: ECGs with NORM positive and at least one disease class positive
+  share_norm_and_disease: n_norm_and_disease / n_ecgs (unrounded)
+
+RESULTS
+  XGBoost: 228 of 2143 (10.6%)
+  CNN: 363 of 2143 (16.9%)
+  cardiologists: 48 of 2143 (2.2%)
+
+CHECKS
+  XGBoost: 1026 ECGs called NORM, equal to TP + FP in threshold_metrics_overall.csv (PASS)
+  CNN: 1143 ECGs called NORM, equal to TP + FP in threshold_metrics_overall.csv (PASS)
+  label columns identical across XGBoost, CNN (PASS)
+
+SETTINGS (scripts/config.py section 28)
+  Models and folders: [('XGBoost', 'results/run2_xgboost'), ('CNN', 'results/run2_cnn')]
+  Thresholds: thresholds.csv, column 'threshold', set on fold 9 by youden; called when the probability is at or above it

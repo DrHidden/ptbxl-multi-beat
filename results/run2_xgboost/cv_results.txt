@@ -1,0 +1,27 @@
+cv_results.csv
+Written: 2026-11-09 21:25:45 by scripts/05_run2_xgboost.py
+
+WHAT IT IS
+8-fold cross-validation over strat_fold [1, 2, 3, 4, 5, 6, 7, 8] (each fold held out once): for every superclass and combination, the 5 hyperparameters, AUROC on each held-out fold, the mean and SD (ddof = 1) over the 8 splits, the best_iteration of each fit (early stopping on fold 9; 0-based) and the number of the 8 fits near the ceiling (best_iteration >= 1900).
+
+ROWS AND COLUMNS
+Rows: 250
+Columns: 26 columns: superclass, combination, learning_rate, max_depth, subsample, colsample_bytree, ...
+Superclasses: 5; combinations: 50; fits: 2000
+CV fits near the ceiling: NORM 0, MI 0, STTC 0, CD 0, HYP 0
+Tuning wall time: 17947.0 s; summed fit time: 89025.6 s
+
+SETTINGS
+Model             : XGBoost (XGBClassifier, binary:logistic), one per superclass (binary relevance), outcomes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Inputs            : config.XGB_INPUTS = FEATURES_DISTINCT, 772 12SL columns (age and sex not inputs; duplicates removed: ['HR_Ventr_Global', 'QT_IntCorr_Global', 'Q_On_Global', 'Q_Off_Global'])
+Scaling           : none (XGB_STANDARDISE = False)
+Class imbalance   : scale_pos_weight = negatives / positives on the training rows of each fit
+Search            : randomized, 50 combinations sampled once with numpy default_rng(SEED = 50), same for every class; learning_rate 0.03 to 0.1 (uniform); max_depth 3 to 6 (integer); subsample 0.6 to 1.0 (uniform); colsample_bytree 0.5 to 1.0 (uniform); min_child_weight 1.0 to 10.0 (log-uniform); reg_lambda, reg_alpha, gamma at XGBoost defaults
+Tuning            : 8-fold CV over strat_fold [1, 2, 3, 4, 5, 6, 7, 8], each held out once; AUROC on the held-out fold; best = highest mean AUROC, ties -> lowest combination number
+Early stopping    : eval_set fold 9, eval_metric 'auc', early_stopping_rounds 100, n_estimators ceiling 2000; predictions at best_iteration; near ceiling = best_iteration >= 1900
+tree_method / threads per fit / workers : hist / 1 / 5 (implementation choices)
+Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties -> highest threshold; positive if prob >= threshold)
+Seed              : 50 (search sampling and random_state of every fit)
+Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Cohort file       : data/cleaned/run2.csv

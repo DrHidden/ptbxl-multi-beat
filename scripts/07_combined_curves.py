@@ -166,7 +166,7 @@ def write_note(path, kind, name, folder, check_lines):
     metric = "AUROC" if kind == "ROC" else "AUPRC"
     rel = [l for l in check_lines if f" {metric}:" in l or (kind == "PR" and "prevalence" in l)]
     lines = [path.name, f"Written: {datetime.datetime.now():%Y-%m-%d %H:%M:%S} by {SCRIPT}", "", "WHAT IT IS", what,
-             "", "SOURCE", f"{folder / 'fold10_predictions.csv'}", f"{folder / 'metrics_fold10.csv'}",
+             "", "SOURCE", f"{cfg.repo_path(folder / 'fold10_predictions.csv')}", f"{cfg.repo_path(folder / 'metrics_fold10.csv')}",
              "", "CHECK (values behind every printed number vs metrics_fold10.csv, full precision)"] + rel
     path.with_suffix(".txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

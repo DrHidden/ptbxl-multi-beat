@@ -1,0 +1,15 @@
+app_home.png
+Built: 2026-12-05, a screenshot of the running case viewer (app/app.py), for README.md
+
+WHAT IT IS
+The home page of the PTB-XL case viewer: the title, the class summary (config.APP2_HOME_SUMMARY),
+the eight case cards with their number, sex and age band, and the disclaimer footer.
+
+WHAT IT DOES NOT SHOW
+No ECG tracing, no record id, no label, no model call and no score. Only the home page was taken;
+the case steps show one real test fold ECG with its model calls and are not published.
+
+HOW IT WAS TAKEN
+Headless Microsoft Edge on this machine, window 1920 x 1080, device scale 1, against the app served
+on 127.0.0.1:8501. The browser was given an unreachable proxy so it made no network request.
+Before saving, a check confirmed that no case was open and that no image was on the page.

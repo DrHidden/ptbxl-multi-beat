@@ -1,0 +1,99 @@
+Run 2, Model 2: XGBoost SHAP (exact TreeSHAP, frozen models)
+Date run: 2026-11-10 11:02:38
+Script: scripts/06_run2_xgboost_shap.py (Python 3.13.14 at .venv/Scripts/python.exe, xgboost 3.4.1, pandas 3.0.5, numpy 2.5.2, scipy 1.18.1, matplotlib 3.11.2)
+
+SETTINGS
+Models            : results/run2_xgboost/models/xgb_<class>.json (frozen, from 05_run2_xgboost.py), classes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Fold              : 10 (SHAP_FOLD = TEST_FOLD)
+Inputs            : config.XGB_INPUTS = FEATURES_DISTINCT, 772 columns, same order as training
+Method            : exact TreeSHAP, booster.predict(DMatrix, pred_contribs=True, iteration_range=(0, best_iteration + 1)); best_iteration from best_params.csv
+Scale             : log-odds (SHAP values + bias = output_margin)
+Additivity tol    : 0.0001 absolute
+Top N             : 20; ties -> earlier feature in FEATURES_DISTINCT order
+LASSO importance  : |coefficient| from results/run2_lasso/coefficients.csv, each DUPLICATES pair (dropped, kept) merged as |coef_dropped + coef_kept| under the kept name (772 names)
+Spearman          : scipy.stats.spearmanr (average ranks for ties), mean |SHAP| vs LASSO |coefficient|
+Cohort file       : data/cleaned/run2.csv
+
+CHECKS
+Inputs: XGB_INPUTS == FEATURES_DISTINCT (772 names, same order); every model num_feature == 772; models store no feature names (trained on numpy arrays)
+best_iteration (best_params.csv == stored in model): NORM 271; MI 320; STTC 320; CD 575; HYP 212
+Fold 10: 2143 ECGs; ecg_id order equals fold10_predictions.csv
+Identity check (probabilities == fold10_predictions.csv, exact): NORM equal; MI equal; STTC equal; CD equal; HYP equal
+Additivity check (max |sum(SHAP) + bias - log-odds output|, tol 0.0001): NORM 7.94869993114844e-06; MI 6.047665010555647e-06; STTC 4.479909875954036e-06; CD 1.0064693924505264e-05; HYP 2.5610315788071603e-06; overall 1.0064693924505264e-05; passed
+
+TOP 10 PER CLASS (mean |SHAP|, mean SHAP; log-odds)
+NORM:
+ rank             feature       mean_abs_shap             mean_shap
+    1           T_Amp_aVR 0.47764794830356117  -0.02016253024911431
+    2       T_AreaFull_V6  0.2069119162703335   -0.0096283473070878
+    3           T+_Dur_V6  0.1485621572900333   0.03950711020132257
+    4           Q_Dur_aVF 0.14753534700908102  -0.03436593817694126
+    5 QT_IntBazett_Global  0.1395277102509139 -0.010097010916740404
+    6            T_Amp_V5   0.131187848649293 -0.011832591912110967
+    7     T_AmpSpecial_V4  0.1252704906258943 -0.042943262331070604
+    8           R_Area_V2 0.12084854930270193  -0.03412356617491857
+    9          Q_Area_III 0.11496480023864865 -0.019323170167895715
+   10            T_Amp_V4  0.1148273398438536  -0.03889716086660699
+MI:
+ rank        feature       mean_abs_shap             mean_shap
+    1      R_Area_V2 0.31593861524966327   -0.0967870277789501
+    2      Q_Dur_aVF 0.30316609950056905   -0.0667088331164235
+    3     Q_Area_III   0.244205227384253  -0.04053081199326129
+    4      R_Area_V3 0.13078281983706666  -0.04681699437209211
+    5       R_Amp_II 0.12685158370128088 -0.013738456142641096
+    6       R_Amp_V2 0.11154456640013885 -0.027527721738892307
+    7 QRS_Balance_II 0.11097624254179575 -0.029735597515651697
+    8     Q_Area_aVF 0.10523528083560796   -0.0527193876181584
+    9      R_Amp_aVF 0.08864278505033475 -0.022456742299119176
+   10      Q_Dur_III 0.08737999332564986  -0.01877626382109511
+STTC:
+ rank        feature       mean_abs_shap             mean_shap
+    1      T_Amp_aVR  0.4487746044585105  -0.26279600219330845
+    2  T_AreaFull_V6 0.26835382129882174  -0.14732042490567154
+    3       T_Amp_V6 0.24605889822403337  -0.15533083842500586
+    4  T_AreaFull_V5  0.1868601254447544  -0.10310433446932978
+    5 T_AreaFull_aVR 0.15240653729919348  -0.07370487968845886
+    6       T_Amp_V4 0.13664214172163902  -0.04063756347746239
+    7       T_Amp_V5 0.10292632266039865  -0.05758253371397639
+    8      T_Area_V5 0.10266641241216244  -0.05784028920199856
+    9     T-_Amp_aVR 0.08744058475010436 -0.034411267128573286
+   10   ST_Amp18_aVR 0.08696009768088354   -0.0369380908694233
+CD:
+ rank        feature       mean_abs_shap              mean_shap
+    1 QRS_Dur_Global 0.49183849678137975    -0.2043007796074425
+    2    QRS_Area_II  0.2075845035052903  -0.049469117162122496
+    3 QRS_Balance_II 0.17709193571568024  -0.037335448348186334
+    4      Rp_Amp_V1 0.17445480434690758   -0.01511022046328328
+    5       S_Dur_II 0.17110231566756556   -0.08575742177691743
+    6       S_Dur_V1 0.15844841297877568   -0.03436005681668849
+    7      S_Area_II 0.12455740747633258   -0.03246490745197867
+    8      ST_Amp_V2 0.11533079281898044  -0.009401289582383232
+    9   ST_Amp116_V1 0.09374813837078223 -0.0008539771978140166
+   10     Rp_Area_V1 0.09324497727801519  -0.017623834995134823
+HYP:
+ rank       feature       mean_abs_shap             mean_shap
+    1     R_Area_V6   0.259332681129938  -0.12122583553273415
+    2     R_Area_V5 0.13402713700927202    -0.068169311990863
+    3 QRS_AmpPP_aVL  0.1330740355303193  -0.05473699767964558
+    4   QRS_Area_V6 0.12790099709639474 -0.059787952396848094
+    5  QRS_AmpPP_V1 0.11663969596028421  -0.06033560329986763
+    6 QRS_AmpPP_III 0.09977885139026707 -0.041286009882641854
+    7  QRS_AmpPP_V5 0.09640572413268989 -0.046167359264024314
+    8      R_Amp_V5 0.09209197150237138  -0.05882902544167568
+    9  Max_R_Amp_V5 0.09027676554344598  -0.04631103578160399
+   10  ST_Amp116_V6 0.08614315271562373 -0.024263292470560343
+
+LASSO COMPARISON (top 20 overlap; Spearman over all features and over LASSO-nonzero features)
+superclass  n_overlap        spearman_rho  n_features  spearman_rho_lasso_nonzero  n_lasso_nonzero
+      NORM          8  0.1303421382447764         772         0.39158024426847526              268
+        MI          9 0.10208887811496481         772         0.41318338776726465              321
+      STTC          4 0.12808491593344323         772           0.346649559345609              278
+        CD          8 0.09465281792243199         772          0.2642732894891672              332
+       HYP          5 0.07071638503295823         772         0.35194756898348933              245
+NORM shared: T_Amp_aVR;T+_Dur_V6;R_Area_V2;Q_Area_III;T+_Dur_I;R_AxisFrontal_Global;QRS_Balance_II;R_Area_V5
+MI shared: R_Area_V2;Q_Area_III;R_Amp_V2;Q_Area_aVF;R_Amp_aVF;Q_Amp_III;R_Area_III;Q_Area_V2;Q_PeakTime_V2
+STTC shared: T_AreaFull_V6;T_Amp_V6;QRS_Dur_Global;T_AmpSpecial_aVR
+CD shared: QRS_Dur_Global;QRS_Balance_II;Rp_Amp_V1;S_Area_II;ST_Amp_V2;ST_Amp116_V1;ST_Amp_V1;R_AxisFrontal_Global
+HYP shared: QRS_AmpPP_aVL;QRS_AmpPP_V1;Max_R_Amp_V5;QRS_AmpPP_V6;Pp_Area_V1
+
+Files written: 5 npz, shap_importance.csv, shap_top20.csv, lasso_comparison.csv, 10 PNG, each with a .txt note

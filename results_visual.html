@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pauleen's Gift</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pink: #FFE4EC;
+  --coral: #FF6B6B;
+  --teal: #20B2AA;
+  --teal-light: #E0F7F5;
+  --amber: #FFB347;
+  --amber-light: #FFF3E0;
+  --purple: #9B59B6;
+  --purple-light: #F3E5F5;
+  --green: #4CAF50;
+  --green-light: #E8F5E9;
+  --blue: #42A5F5;
+  --blue-light: #E3F2FD;
+  --red: #EF5350;
+  --red-light: #FFEBEE;
+  --ink: #2D1B3D;
+  --soft: #7B6B8D;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background: #FFF9FB; font-family: Nunito, sans-serif; color: var(--ink); }
+.page { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+
+.hero {
+  background: linear-gradient(135deg, #FFE4EC 0%, #E8D5F5 50%, #D5E8F5 100%);
+  border-radius: 28px;
+  padding: 40px 28px;
+  text-align: center;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 50%;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  bottom: -30px; left: -30px;
+  width: 120px; height: 120px;
+  background: rgba(255,179,208,0.3);
+  border-radius: 50%;
+}
+.hero h1 {
+  font-family: Fredoka, sans-serif;
+  font-size: clamp(28px, 5vw, 42px);
+  color: var(--ink);
+  margin-bottom: 8px;
+  position: relative;
+}
+.hero .sub {
+  font-size: 16px;
+  color: var(--soft);
+  max-width: 520px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.card {
+  background: white;
+  border-radius: 24px;
+  padding: 28px 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  border: 2px solid transparent;
+}
+.card.teal { border-color: var(--teal); }
+.card.coral { border-color: var(--coral); }
+.card.purple { border-color: var(--purple); }
+.card.amber { border-color: var(--amber); }
+.card.green { border-color: var(--green); }
+.card.blue { border-color: var(--blue); }
+.card.red { border-color: var(--red); }
+
+.question {
+  background: linear-gradient(135deg, #FFE4EC, #F3E5F5);
+  border-radius: 20px;
+  padding: 14px 20px;
+  margin-bottom: 16px;
+  font-family: Fredoka, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.question .emoji { font-size: 24px; }
+
+.card h2 {
+  font-family: Fredoka, sans-serif;
+  font-size: 20px;
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+.card p, .methods p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #444;
+  margin-bottom: 10px;
+  max-width: 60ch;
+}
+
+.viz {
+  background: #FAFAFA;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 14px 0;
+}
+
+.model-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  justify-content: center;
+  padding: 10px 0;
+}
+.model-bar .bar-wrap { text-align: center; flex: 0 0 80px; }
+.model-bar .bar {
+  width: 80px;
+  border-radius: 14px 14px 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: white;
+}
+.model-bar .bar-label { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 13px; margin-top: 6px; color: var(--ink); }
+.model-bar .bar-sub { font-size: 10px; color: var(--soft); }
+
+.caption { font-size: 12px; color: var(--soft); text-align: center; margin-top: 8px; font-style: italic; max-width: none; margin-left: auto; margin-right: auto; }
+
+.word-box {
+  background: var(--purple-light);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.word-box b { color: var(--ink); }
+
+/* Heatmap */
+.heatmap { border-collapse: separate; border-spacing: 4px; margin: 10px auto; }
+.heatmap th {
+  font-family: Fredoka, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 18px;
+  color: var(--ink);
+}
+.heatmap td {
+  font-family: Fredoka, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 18px;
+  text-align: center;
+  color: white;
+  border-radius: 10px;
+}
+.hm-green { background: #4CAF50; }
+.hm-yellow { background: #FFB347; }
+.hm-orange { background: #FF8A65; }
+.hm-red { background: #EF5350; }
+.hm-label {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink) !important;
+  background: none !important;
+  padding-right: 12px;
+}
+
+.key-row {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 10px 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.key-swatch {
+  width: 14px; height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+
+/* Flow diagrams */
+.flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.flow-box {
+  background: white;
+  border-radius: 16px;
+  padding: 14px 16px;
+  text-align: center;
+  min-width: 100px;
+  border: 2px solid #E0E0E0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+.flow-box .icon { font-size: 28px; }
+.flow-box .label { font-family: Fredoka, sans-serif; font-size: 12px; font-weight: 700; margin-top: 4px; }
+.flow-box .sub { font-size: 10px; color: var(--soft); margin-top: 2px; }
+.flow-arrow { font-size: 20px; color: var(--purple); font-weight: 700; }
+
+/* Dot grids */
+.dot-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.dot-icon { font-size: 28px; width: 36px; text-align: center; }
+.dot-label { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 13px; width: 55px; }
+.dot-grid { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+.dot {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 800; color: white;
+}
+.dot.caught { background: var(--green); }
+.dot.missed { background: var(--coral); }
+.dot-result { font-family: Fredoka, sans-serif; font-size: 12px; font-weight: 700; min-width: 70px; text-align: right; }
+
+/* Findings */
+.finding {
+  background: linear-gradient(135deg, var(--green-light), var(--teal-light));
+  border-radius: 20px;
+  padding: 20px 24px;
+  margin: 14px 0;
+  border-left: 5px solid var(--green);
+}
+.finding h3 { font-family: Fredoka, sans-serif; font-size: 17px; margin-bottom: 8px; }
+.finding .nums { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+.finding .num-card { background: white; border-radius: 14px; padding: 14px 20px; text-align: center; min-width: 110px; }
+.finding .num-card .val { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 28px; }
+.finding .num-card .lbl { font-size: 12px; color: var(--soft); margin-top: 2px; }
+
+.caution {
+  background: linear-gradient(135deg, #FFF3E0, #FFEBEE);
+  border-radius: 20px;
+  padding: 20px 24px;
+  margin: 14px 0;
+  border-left: 5px solid var(--coral);
+}
+.caution h3 { font-family: Fredoka, sans-serif; font-size: 17px; color: #C62828; margin-bottom: 8px; }
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.answer-card {
+  border-radius: 20px;
+  padding: 20px;
+  color: white;
+}
+.answer-card .aq { font-size: 13px; opacity: 0.9; margin-bottom: 6px; }
+.answer-card .aa { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 26px; margin-bottom: 8px; }
+.answer-card p { color: rgba(255,255,255,0.92); font-size: 14px; margin: 0; }
+
+.remember {
+  background: var(--coral);
+  color: white;
+  border-radius: 16px;
+  padding: 14px 20px;
+  font-family: Fredoka, sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  text-align: center;
+  margin: 20px 0;
+}
+
+.chain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.chain-step {
+  background: white;
+  border-radius: 14px;
+  padding: 10px 14px;
+  text-align: center;
+  min-width: 80px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.chain-step .icon { font-size: 22px; }
+.chain-step .lbl { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 11px; margin-top: 2px; }
+.chain-step .sub { font-size: 9px; color: var(--soft); }
+.chain-arrow { font-size: 16px; color: var(--purple); }
+
+.footer { font-size: 12px; color: var(--soft); text-align: center; padding: 20px 0; }
+.footer .red { color: var(--coral); font-weight: 700; }
+
+/* Methods box */
+.methods {
+  background: white;
+  border: 2px solid #E0E0E0;
+  border-radius: 20px;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+}
+.methods h2 {
+  font-family: Fredoka, sans-serif;
+  font-size: 18px;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+.methods-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.methods-item {
+  background: #FAFAFA;
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+}
+.methods-item .icon { font-size: 28px; }
+.methods-item .val { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 20px; color: var(--ink); margin-top: 4px; }
+.methods-item .lbl { font-size: 12px; color: var(--soft); margin-top: 2px; }
+
+/* Sensitivity/specificity heatmap-style table */
+.sens-table { border-collapse: separate; border-spacing: 4px; margin: 10px auto; width: 100%; }
+.sens-table th {
+  font-family: Fredoka, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 8px;
+  color: var(--ink);
+  text-align: center;
+}
+.sens-table td {
+  font-family: Fredoka, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 8px;
+  text-align: center;
+  border-radius: 8px;
+  color: white;
+}
+.sens-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink) !important;
+  background: none !important;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Pauleen's Gift</h1>
+    <p class="sub">A visual guide to what we did and what we found, for anyone who struggles with walls of text and numbers.</p>
+    <svg viewBox="0 0 400 80" width="320" height="64" style="margin-top:16px; position:relative;">
+      <path d="M10 40 H80 l8 -10 8 10 h16 l6 14 10 -50 10 56 8 -20 h24 q18 -30 36 0 H390" fill="none" stroke="#FF6B6B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <p style="font-size:12px; color:var(--soft); margin-top:14px; position:relative;">Group 10 for EXSU 500 Fall 2026</p>
+  </div>
+
+  <!-- METHODS -->
+  <div class="methods" style="text-align:center;">
+    <h2>&#128218; The setup</h2>
+    <p style="max-width:500px; margin:0 auto 16px;">We used <b>PTB-XL</b>, a public dataset of 21,799 12-lead ECGs from 18,869 patients. Each ECG was labeled by cardiologists into five classes.</p>
+
+    <!-- 5 class pills -->
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:20px;">
+      <span style="background:#E0F7F5; color:#0D7377; font-family:Fredoka; font-weight:700; font-size:13px; padding:6px 14px; border-radius:20px;">NORM</span>
+      <span style="background:#FFEBEE; color:#C62828; font-family:Fredoka; font-weight:700; font-size:13px; padding:6px 14px; border-radius:20px;">MI</span>
+      <span style="background:#FFF3E0; color:#E65100; font-family:Fredoka; font-weight:700; font-size:13px; padding:6px 14px; border-radius:20px;">STTC</span>
+      <span style="background:#E3F2FD; color:#1565C0; font-family:Fredoka; font-weight:700; font-size:13px; padding:6px 14px; border-radius:20px;">CD</span>
+      <span style="background:#F3E5F5; color:#6A1B9A; font-family:Fredoka; font-weight:700; font-size:13px; padding:6px 14px; border-radius:20px;">HYP</span>
+    </div>
+
+    <!-- Fold split diagram -->
+    <div style="background:#FAFAFA; border-radius:16px; padding:20px 16px;">
+      <p style="font-family:Fredoka; font-weight:700; font-size:14px; margin-bottom:14px; text-align:center;">How we split the data (10-fold cross-validation)</p>
+
+      <!-- The big bar -->
+      <div style="display:flex; border-radius:12px; overflow:hidden; height:52px; margin-bottom:6px;">
+        <div style="flex:8; background:linear-gradient(135deg, #42A5F5, #1E88E5); display:flex; align-items:center; justify-content:center; color:white; font-family:Fredoka; font-weight:700; font-size:15px; gap:4px;">
+          &#128218; Folds 1-8
+        </div>
+        <div style="flex:1; background:linear-gradient(135deg, #FFB347, #F57C00); display:flex; align-items:center; justify-content:center; color:white; font-family:Fredoka; font-weight:700; font-size:13px;">
+          9
+        </div>
+        <div style="flex:1; background:linear-gradient(135deg, #4CAF50, #2E7D32); display:flex; align-items:center; justify-content:center; color:white; font-family:Fredoka; font-weight:700; font-size:13px;">
+          10
+        </div>
+      </div>
+
+      <!-- Labels under each section -->
+      <div style="display:flex; margin-bottom:16px;">
+        <div style="flex:8; text-align:center;">
+          <p style="font-size:12px; font-weight:700; color:#1565C0; margin:0;">Train</p>
+          <p style="font-size:10px; color:var(--soft); margin:0;">Models learn here</p>
+        </div>
+        <div style="flex:1; text-align:center;">
+          <p style="font-size:12px; font-weight:700; color:#E65100; margin:0;">Validate</p>
+          <p style="font-size:10px; color:var(--soft); margin:0;">Set thresholds</p>
+        </div>
+        <div style="flex:1; text-align:center;">
+          <p style="font-size:12px; font-weight:700; color:#2E7D32; margin:0;">Test</p>
+          <p style="font-size:10px; color:var(--soft); margin:0;">All results</p>
+        </div>
+      </div>
+
+      <!-- Arrow pointing to fold 10 -->
+      <div style="display:flex; align-items:center; justify-content:center; gap:8px; background:var(--green-light); border-radius:10px; padding:10px; max-width:360px; margin:0 auto;">
+        <span style="font-size:22px;">&#127919;</span>
+        <p style="font-size:13px; color:#2E7D32; font-weight:700; margin:0;"><b>Fold 10</b> = 2,143 ECGs. Never seen during training or threshold selection. Everything you see below comes from here.</p>
+      </div>
+
+      <!-- LVH sub-cohort -->
+      <div style="display:flex; align-items:center; justify-content:center; gap:8px; background:var(--purple-light); border-radius:10px; padding:10px; max-width:360px; margin:12px auto 0;">
+        <span style="font-size:22px;">&#129657;</span>
+        <p style="font-size:13px; color:#6A1B9A; font-weight:700; margin:0;"><b>LVH cohort</b> = 1,842 ECGs (164 with LVH). Excluded BBB/WPW because they distort voltage and amplitude.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1: SORT -->
+  <div class="card teal">
+    <div class="question"><span class="emoji">&#129300;</span> How well do the models read ECGs?</div>
+    <h2>More clues, better reading</h2>
+    <p>Each model gives every ECG a score. High = "I think this person has the condition." Then it lines them up. AUROC measures how well the sorting went (0.5 = coin flip, 1.0 = perfect).</p>
+    <div class="viz">
+      <div class="model-bar">
+        <div class="bar-wrap">
+          <div class="bar" style="height:70px; background: var(--coral);">0.698</div>
+          <div class="bar-label">Baseline</div>
+          <div class="bar-sub">4 measurements</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar" style="height:190px; background: var(--green);">0.934</div>
+          <div class="bar-label">XGBoost</div>
+          <div class="bar-sub">772 features</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar" style="height:186px; background: var(--teal);">0.930</div>
+          <div class="bar-label">CNN</div>
+          <div class="bar-sub">Raw waveform</div>
+        </div>
+      </div>
+      <p class="caption">Macro AUROC on fold 10. Most improvement from seeing more, not from being fancier.</p>
+    </div>
+    <div class="word-box"><b>Grown-up word: Area Under the Receiver Operating Curve (AUROC).</b> A score for how well the model puts the doctors' "yes" pictures above their "no" pictures.</div>
+  </div>
+
+  <!-- 2: SENSITIVITY - ALL 5 CLASSES -->
+  <div class="card coral">
+    <div class="question"><span class="emoji">&#128161;</span> Does the model catch disease equally in women and men?</div>
+    <h2>The cut, and who falls through</h2>
+    <p>After sorting, we draw a line (Youden's J, set on fold 9). Everyone above = "yes, disease." Below = "no." Then: among people who truly have the disease, how many did the model catch? That is <b>sensitivity</b>. Among those without it, how many were correctly left alone? That is <b>specificity</b>.</p>
+    <div class="viz">
+      <p style="font-family:Fredoka; font-weight:700; text-align:center; margin-bottom:6px;">Sensitivity by sex (CNN)</p>
+      <p style="font-size:13px; text-align:center; color:var(--soft); margin-bottom:10px; max-width:none;">Among individuals WITH each condition, what fraction was caught?</p>
+      <table class="sens-table">
+        <tr><th></th><th>&#9792; Women</th><th>&#9794; Men</th><th>Gap</th></tr>
+        <tr><td class="sens-label">NORM</td><td class="hm-green">95.0%</td><td class="hm-green">95.1%</td><td style="color:var(--soft); font-family:Fredoka; font-weight:700; background:none;">-0.1</td></tr>
+        <tr><td class="sens-label">MI</td><td class="hm-orange">82.1%</td><td class="hm-green">92.6%</td><td style="color:var(--coral); font-family:Fredoka; font-weight:700; background:none;">-10.4</td></tr>
+        <tr><td class="sens-label">STTC</td><td class="hm-green">90.0%</td><td class="hm-green">88.2%</td><td style="color:var(--green); font-family:Fredoka; font-weight:700; background:none;">+1.8</td></tr>
+        <tr><td class="sens-label">CD</td><td class="hm-green">82.3%</td><td class="hm-green">88.6%</td><td style="color:var(--coral); font-family:Fredoka; font-weight:700; background:none;">-6.3</td></tr>
+        <tr><td class="sens-label">HYP</td><td class="hm-green">80.2%</td><td class="hm-yellow">75.6%</td><td style="color:var(--green); font-family:Fredoka; font-weight:700; background:none;">+4.6</td></tr>
+      </table>
+
+      <p style="font-family:Fredoka; font-weight:700; text-align:center; margin-top:18px; margin-bottom:6px;">Specificity by sex (CNN)</p>
+      <p style="font-size:13px; text-align:center; color:var(--soft); margin-bottom:10px; max-width:none;">Among individuals WITHOUT each condition, what fraction was correctly left alone?</p>
+      <table class="sens-table">
+        <tr><th></th><th>&#9792; Women</th><th>&#9794; Men</th><th>Gap</th></tr>
+        <tr><td class="sens-label">NORM</td><td class="hm-yellow">78.5%</td><td class="hm-green">82.0%</td><td style="color:var(--soft); font-family:Fredoka; font-weight:700; background:none;">-3.5</td></tr>
+        <tr><td class="sens-label">MI</td><td class="hm-green">82.4%</td><td class="hm-green">83.4%</td><td style="color:var(--soft); font-family:Fredoka; font-weight:700; background:none;">-1.0</td></tr>
+        <tr><td class="sens-label">STTC</td><td class="hm-yellow">79.0%</td><td class="hm-green">87.0%</td><td style="color:var(--coral); font-family:Fredoka; font-weight:700; background:none;">-8.0</td></tr>
+        <tr><td class="sens-label">CD</td><td class="hm-green">88.2%</td><td class="hm-green">82.1%</td><td style="color:var(--green); font-family:Fredoka; font-weight:700; background:none;">+6.1</td></tr>
+        <tr><td class="sens-label">HYP</td><td class="hm-green">85.4%</td><td class="hm-green">88.0%</td><td style="color:var(--soft); font-family:Fredoka; font-weight:700; background:none;">-2.6</td></tr>
+      </table>
+      <p class="caption">Same threshold for everyone. The model misses more women with MI and CD, and falsely diagnoses more healthy women with STTC.</p>
+    </div>
+    <div class="word-box"><b>Sensitivity gap</b> = misses more individuals with disease. <b>Specificity gap</b> = falsely diagnoses more healthy individuals.</div>
+  </div>
+
+  <!-- KEY FINDING: Baseline no gap -->
+  <div class="finding">
+    <h3>&#127775; Key finding: the gap emerges with complexity</h3>
+    <p style="font-size:14px; color:#444;">The simple baseline (4 measurements) treats both sexes equally. The gap only appears when models see more features.</p>
+    <div class="nums">
+      <div class="num-card">
+        <div class="val" style="color:var(--green);">0.001</div>
+        <div class="lbl">Baseline gap</div>
+      </div>
+      <div class="num-card">
+        <div class="val" style="color:var(--coral);">-0.017</div>
+        <div class="lbl">XGBoost gap</div>
+      </div>
+      <div class="num-card">
+        <div class="val" style="color:var(--coral);">-0.017</div>
+        <div class="lbl">CNN gap</div>
+      </div>
+    </div>
+    <p class="caption" style="margin-top:12px;">Macro AUROC sex gap (women minus men). The sex gap comes from the model learning sex-correlated features, not from the data itself.</p>
+  </div>
+
+  <!-- 3: AGE - XGBoost -->
+  <div class="card amber">
+    <div class="question"><span class="emoji">&#128116;</span> Does agreement change with age?</div>
+    <h2>Older hearts are harder to read (XGBoost)</h2>
+    <p>Specificity drops with age for disease classes: older ECGs mimic disease, so the model falsely diagnoses more elderly people. Sensitivity varies by class (NORM drops with age, CD rises).</p>
+    <div class="viz">
+      <p style="font-family:Fredoka; font-weight:700; text-align:center; margin-bottom:6px;">Specificity by age (XGBoost)</p>
+      <table class="heatmap">
+        <tr><th></th><th>18-39</th><th>40-60</th><th>61-75</th><th>&gt;75</th></tr>
+        <tr><td class="hm-label">NORM</td><td class="hm-red">56%</td><td class="hm-yellow">79%</td><td class="hm-green">86%</td><td class="hm-green">93%</td></tr>
+        <tr><td class="hm-label">MI</td><td class="hm-green">97%</td><td class="hm-green">88%</td><td class="hm-yellow">78%</td><td class="hm-orange">66%</td></tr>
+        <tr><td class="hm-label">STTC</td><td class="hm-green">96%</td><td class="hm-green">91%</td><td class="hm-green">87%</td><td class="hm-orange">71%</td></tr>
+        <tr><td class="hm-label">CD</td><td class="hm-green">97%</td><td class="hm-green">93%</td><td class="hm-green">92%</td><td class="hm-green">82%</td></tr>
+        <tr><td class="hm-label">HYP</td><td class="hm-green">95%</td><td class="hm-green">91%</td><td class="hm-green">82%</td><td class="hm-orange">71%</td></tr>
+      </table>
+
+      <p style="font-family:Fredoka; font-weight:700; text-align:center; margin-top:16px; margin-bottom:6px;">Sensitivity by age (XGBoost)</p>
+      <table class="heatmap">
+        <tr><th></th><th>18-39</th><th>40-60</th><th>61-75</th><th>&gt;75</th></tr>
+        <tr><td class="hm-label">NORM</td><td class="hm-green">95%</td><td class="hm-green">89%</td><td class="hm-green">87%</td><td class="hm-yellow">79%</td></tr>
+        <tr><td class="hm-label">MI</td><td class="hm-green">100%</td><td class="hm-green">86%</td><td class="hm-green">89%</td><td class="hm-green">94%</td></tr>
+        <tr><td class="hm-label">STTC</td><td class="hm-orange">68%</td><td class="hm-green">85%</td><td class="hm-green">88%</td><td class="hm-green">85%</td></tr>
+        <tr><td class="hm-label">CD</td><td class="hm-orange">67%</td><td class="hm-yellow">73%</td><td class="hm-green">81%</td><td class="hm-green">81%</td></tr>
+        <tr><td class="hm-label">HYP</td><td class="hm-yellow">78%</td><td class="hm-orange">65%</td><td class="hm-green">84%</td><td class="hm-green">86%</td></tr>
+      </table>
+      <div class="key-row" style="margin-top:8px;">
+        <span><span class="key-swatch" style="background:#4CAF50"></span>80%+</span>
+        <span><span class="key-swatch" style="background:#FFB347"></span>70-79%</span>
+        <span><span class="key-swatch" style="background:#FF8A65"></span>60-69%</span>
+        <span><span class="key-swatch" style="background:#EF5350"></span>&lt;60%</span>
+      </div>
+    </div>
+    <div class="word-box"><b>Grown-up word: case mix.</b> What kinds of pictures are in a group. It changes with age, so we cannot say age alone is the cause.</div>
+  </div>
+
+  <!-- AGE - CNN -->
+  <div class="card amber">
+    <h2>Same check, sliced by age (CNN)</h2>
+    <p>Same fold 10 test set. CNN shows the same pattern as XGBoost.</p>
+    <div class="viz">
+      <p style="font-family:Fredoka; font-weight:700; text-align:center; margin-bottom:6px;">Specificity by age (CNN)</p>
+      <table class="heatmap">
+        <tr><th></th><th>18-39</th><th>40-60</th><th>61-75</th><th>&gt;75</th></tr>
+        <tr><td class="hm-label">NORM</td><td class="hm-red">34%</td><td class="hm-yellow">72%</td><td class="hm-yellow">79%</td><td class="hm-green">91%</td></tr>
+        <tr><td class="hm-label">MI</td><td class="hm-green">97%</td><td class="hm-green">89%</td><td class="hm-yellow">79%</td><td class="hm-orange">63%</td></tr>
+        <tr><td class="hm-label">STTC</td><td class="hm-green">95%</td><td class="hm-green">88%</td><td class="hm-green">81%</td><td class="hm-orange">68%</td></tr>
+        <tr><td class="hm-label">CD</td><td class="hm-green">95%</td><td class="hm-green">87%</td><td class="hm-green">85%</td><td class="hm-yellow">74%</td></tr>
+        <tr><td class="hm-label">HYP</td><td class="hm-green">98%</td><td class="hm-green">93%</td><td class="hm-green">84%</td><td class="hm-yellow">73%</td></tr>
+      </table>
+
+      <p style="font-family:Fredoka; font-weight:700; text-align:center; margin-top:16px; margin-bottom:6px;">Sensitivity by age (CNN)</p>
+      <table class="heatmap">
+        <tr><th></th><th>18-39</th><th>40-60</th><th>61-75</th><th>&gt;75</th></tr>
+        <tr><td class="hm-label">NORM</td><td class="hm-green">98%</td><td class="hm-green">96%</td><td class="hm-green">93%</td><td class="hm-green">84%</td></tr>
+        <tr><td class="hm-label">MI</td><td class="hm-green">83%</td><td class="hm-green">85%</td><td class="hm-green">87%</td><td class="hm-green">90%</td></tr>
+        <tr><td class="hm-label">STTC</td><td class="hm-yellow">74%</td><td class="hm-green">89%</td><td class="hm-green">90%</td><td class="hm-green">90%</td></tr>
+        <tr><td class="hm-label">CD</td><td class="hm-orange">67%</td><td class="hm-green">83%</td><td class="hm-green">87%</td><td class="hm-green">90%</td></tr>
+        <tr><td class="hm-label">HYP</td><td class="hm-orange">67%</td><td class="hm-red">58%</td><td class="hm-green">81%</td><td class="hm-green">85%</td></tr>
+      </table>
+      <p class="caption">Both models: specificity drops with age for disease classes (elderly ECGs mimic disease). Sensitivity varies by class rather than dropping uniformly.</p>
+    </div>
+  </div>
+
+  <!-- 4: INTERPRETABILITY -->
+  <div class="card blue">
+    <div class="question"><span class="emoji">&#128270;</span> What parts of the heartbeat does the model look at?</div>
+    <h2>Interpretability: what drove the prediction?</h2>
+    <p>Both models predict the same five classes. Since they receive different inputs, they explain themselves differently.</p>
+    <div class="viz">
+      <p style="font-family:Fredoka; font-weight:700; text-align:center; margin-bottom:12px;">XGBoost + SHAP</p>
+      <div class="flow">
+        <div class="flow-box"><div class="icon">&#128202;</div><div class="label">772 named<br>measurements</div><div class="sub">"T amplitude in aVR"</div></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-box" style="border-color:var(--green);"><div class="icon">&#129302;</div><div class="label">XGBoost</div></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-box" style="border-color:var(--green);"><div class="icon">&#127919;</div><div class="label">SHAP</div><div class="sub">Points to named features</div></div>
+      </div>
+
+      <p style="font-family:Fredoka; font-weight:700; text-align:center; margin-top:20px; margin-bottom:12px;">CNN + Integrated Gradients (IG)</p>
+      <div class="flow">
+        <div class="flow-box"><div class="icon" style="font-size:22px;">&#9476;&#9478;&#9476;&#9478;</div><div class="label">Raw 12-lead<br>ECG waveform</div><div class="sub">No named features</div></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-box" style="border-color:var(--blue);"><div class="icon">&#129302;</div><div class="label">CNN</div></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-box" style="border-color:var(--blue);"><div class="icon">&#128506;</div><div class="label">IG</div><div class="sub">Points to leads,<br>not individual waves</div></div>
+      </div>
+      <p style="font-size:13px; color:#666; text-align:center; margin-top:14px; font-style:italic; max-width:none;">IG was aggregated to lead-level shares. Time-point overlay on individual ECGs was not done (future work).</p>
+    </div>
+    <div class="word-box"><b>Grown-up words: SHAP and Integrated Gradients (IG).</b> Tools that show which parts of the input pushed the model's answer. They show what it used, not why the heart is sick.</div>
+  </div>
+
+  <!-- 5: NORM CONTRADICTIONS -->
+  <div class="card" style="border-color: var(--amber); background: linear-gradient(135deg, #FFFDF5, #FFF8E8);">
+    <div class="question" style="background: linear-gradient(135deg, #FFF3E0, #FFE0B2);"><span class="emoji">&#129335;</span> Can an ECG be "normal" AND have a disease?</div>
+    <h2>NORM + disease contradictions</h2>
+    <p>Both models sometimes call an ECG "normal" AND diagnose a disease class at the same time. This happens because each class has its own independent binary head and threshold.</p>
+    <div class="viz" style="background: white;">
+      <div style="display:flex; gap:16px; flex-wrap:wrap; justify-content:center;">
+        <div style="text-align:center; padding:14px 20px; background:var(--amber-light); border-radius:14px; min-width:110px;">
+          <p style="font-size:12px; font-weight:700; margin-bottom:6px;">XGBoost</p>
+          <p style="font-family:Fredoka; font-size:28px; font-weight:900; color:#E65100;">10.6%</p>
+          <p style="font-size:11px; color:var(--soft);">228 ECGs</p>
+        </div>
+        <div style="text-align:center; padding:14px 20px; background:var(--amber-light); border-radius:14px; min-width:110px;">
+          <p style="font-size:12px; font-weight:700; margin-bottom:6px;">CNN</p>
+          <p style="font-family:Fredoka; font-size:28px; font-weight:900; color:#E65100;">16.9%</p>
+          <p style="font-size:11px; color:var(--soft);">363 ECGs</p>
+        </div>
+        <div style="text-align:center; padding:14px 20px; background:var(--green-light); border-radius:14px; min-width:110px;">
+          <p style="font-size:12px; font-weight:700; margin-bottom:6px;">Cardiologists</p>
+          <p style="font-family:Fredoka; font-size:28px; font-weight:900; color:var(--green);">2.2%</p>
+          <p style="font-size:11px; color:var(--soft);">48 ECGs</p>
+        </div>
+      </div>
+      <p class="caption" style="margin-top:12px;">Not a bug. Independent binary heads with per-class thresholds. Models contradict 5-8x more than cardiologists.</p>
+    </div>
+  </div>
+
+  <!-- 6: LVH MISSED -->
+  <div class="card purple">
+    <div class="question"><span class="emoji">&#128156;</span> For a thick heart, do different rules treat women and men differently?</div>
+    <h2>LVH: how much did each method miss?</h2>
+    <p>Doctors also use rulers (voltage criteria) to spot LVH. Some rulers use different marks for women and men.</p>
+    <div class="viz">
+      <p style="font-family:Fredoka; font-weight:700; text-align:center; margin-bottom:10px;"><span style="font-size:28px;">&#9792;</span> Women with LVH</p>
+      <div class="dot-row">
+        <span class="dot-label" style="width:90px; font-size:12px;">Sokolow</span>
+        <div class="dot-grid">
+          <div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div>
+          <div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div>
+        </div>
+        <span class="dot-result" style="color:var(--coral);">49% missed</span>
+      </div>
+      <div class="dot-row">
+        <span class="dot-label" style="width:90px; font-size:12px;">Cornell*</span>
+        <div class="dot-grid">
+          <div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div>
+          <div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div>
+        </div>
+        <span class="dot-result" style="color:var(--amber);">35% missed</span>
+      </div>
+      <div class="dot-row">
+        <span class="dot-label" style="width:90px; font-size:12px; font-weight:800;">Our CNN</span>
+        <div class="dot-grid">
+          <div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div>
+        </div>
+        <span class="dot-result" style="color:var(--green);">3% missed</span>
+      </div>
+
+      <p style="font-family:Fredoka; font-weight:700; text-align:center; margin-top:20px; margin-bottom:10px;"><span style="font-size:28px;">&#9794;</span> Men with LVH</p>
+      <div class="dot-row">
+        <span class="dot-label" style="width:90px; font-size:12px;">Sokolow</span>
+        <div class="dot-grid">
+          <div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div>
+          <div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div>
+        </div>
+        <span class="dot-result" style="color:var(--coral);">49% missed</span>
+      </div>
+      <div class="dot-row">
+        <span class="dot-label" style="width:90px; font-size:12px;">Cornell*</span>
+        <div class="dot-grid">
+          <div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div>
+          <div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div>
+        </div>
+        <span class="dot-result" style="color:var(--coral);">78% missed</span>
+      </div>
+      <div class="dot-row">
+        <span class="dot-label" style="width:90px; font-size:12px; font-weight:800;">Our CNN</span>
+        <div class="dot-grid">
+          <div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div><div class="dot caught">&#10003;</div>
+          <div class="dot missed">&#10007;</div><div class="dot missed">&#10007;</div>
+        </div>
+        <span class="dot-result" style="color:var(--amber);">16% missed</span>
+      </div>
+      <p class="caption">* sex-specific thresholds. 6 of 7 methods miss more LVH in &#9794; than &#9792;. Sokolow-Lyon missed equally in both (49%).</p>
+    </div>
+  </div>
+
+  <!-- LVH FALSE CALLS -->
+  <div class="card purple">
+    <h2>LVH false calls: who gets wrongly diagnosed?</h2>
+    <p style="font-size:14px; color:var(--soft); text-align:center; margin-bottom:8px; max-width:none;">Among healthy individuals, how many were wrongly called LVH?</p>
+    <p style="font-size:12px; color:var(--soft); text-align:center; margin-bottom:4px; max-width:none;">Bigger circle = higher false call rate</p>
+
+    <!-- Sokolow -->
+    <div style="display:flex; align-items:center; gap:20px; padding:20px 0;">
+      <div style="width:130px; flex-shrink:0;"><div style="font-family:Fredoka; font-weight:700; font-size:15px;">Sokolow-Lyon</div><div style="font-size:11px; color:var(--soft); margin-top:2px;">same mark for all</div></div>
+      <div style="display:flex; align-items:flex-end; gap:32px; flex:1; justify-content:center;">
+        <div style="text-align:center;"><div style="width:42px; height:42px; border-radius:50%; background:var(--teal); display:flex; align-items:center; justify-content:center; font-family:Fredoka; font-weight:700; color:white; font-size:12px; margin:0 auto 6px;">3.4%</div><span style="font-size:14px;">&#9792; Women</span></div>
+        <div style="text-align:center;"><div style="width:46px; height:46px; border-radius:50%; background:var(--amber); display:flex; align-items:center; justify-content:center; font-family:Fredoka; font-weight:700; color:white; font-size:12px; margin:0 auto 6px;">4.3%</div><span style="font-size:14px;">&#9794; Men</span></div>
+      </div>
+      <span style="font-family:Fredoka; font-weight:700; font-size:12px; padding:4px 12px; border-radius:10px; background:var(--green-light); color:var(--green); white-space:nowrap;">&#8776; equal</span>
+    </div>
+
+    <hr style="border:none; border-top:2px dashed #E0E0E0; margin:0;">
+
+    <!-- Cornell -->
+    <div style="display:flex; align-items:center; gap:20px; padding:20px 0;">
+      <div style="width:130px; flex-shrink:0;"><div style="font-family:Fredoka; font-weight:700; font-size:15px;">Cornell*</div><div style="font-size:11px; color:var(--soft); margin-top:2px;">sex-specific mark</div></div>
+      <div style="display:flex; align-items:flex-end; gap:32px; flex:1; justify-content:center;">
+        <div style="text-align:center;"><div style="width:96px; height:96px; border-radius:50%; background:var(--coral); display:flex; align-items:center; justify-content:center; font-family:Fredoka; font-weight:700; color:white; font-size:18px; margin:0 auto 6px;">14.7%</div><span style="font-size:14px;">&#9792; Women</span></div>
+        <div style="text-align:center;"><div style="width:42px; height:42px; border-radius:50%; background:var(--amber); display:flex; align-items:center; justify-content:center; font-family:Fredoka; font-weight:700; color:white; font-size:12px; margin:0 auto 6px;">3.4%</div><span style="font-size:14px;">&#9794; Men</span></div>
+      </div>
+      <span style="font-family:Fredoka; font-weight:700; font-size:12px; padding:4px 12px; border-radius:10px; background:#FFEBEE; color:var(--coral); white-space:nowrap;">&#128165; 4x more in women</span>
+    </div>
+
+    <hr style="border:none; border-top:2px dashed #E0E0E0; margin:0;">
+
+    <!-- Peguero -->
+    <div style="display:flex; align-items:center; gap:20px; padding:20px 0;">
+      <div style="width:130px; flex-shrink:0;"><div style="font-family:Fredoka; font-weight:700; font-size:15px;">Peguero*</div><div style="font-size:11px; color:var(--soft); margin-top:2px;">sex-specific mark</div></div>
+      <div style="display:flex; align-items:flex-end; gap:32px; flex:1; justify-content:center;">
+        <div style="text-align:center;"><div style="width:110px; height:110px; border-radius:50%; background:var(--coral); display:flex; align-items:center; justify-content:center; font-family:Fredoka; font-weight:700; color:white; font-size:18px; margin:0 auto 6px;">18.5%</div><span style="font-size:14px;">&#9792; Women</span></div>
+        <div style="text-align:center;"><div style="width:82px; height:82px; border-radius:50%; background:var(--amber); display:flex; align-items:center; justify-content:center; font-family:Fredoka; font-weight:700; color:white; font-size:16px; margin:0 auto 6px;">13.4%</div><span style="font-size:14px;">&#9794; Men</span></div>
+      </div>
+      <span style="font-family:Fredoka; font-weight:700; font-size:12px; padding:4px 12px; border-radius:10px; background:#FFEBEE; color:var(--coral); white-space:nowrap;">&#128165; gap</span>
+    </div>
+
+    <hr style="border:none; border-top:3px dashed #ccc; margin:0;">
+
+    <!-- XGBoost -->
+    <div style="display:flex; align-items:center; gap:20px; padding:20px 0;">
+      <div style="width:130px; flex-shrink:0;"><div style="font-family:Fredoka; font-weight:700; font-size:15px;">XGBoost</div><div style="font-size:11px; color:var(--soft); margin-top:2px;">learned model</div></div>
+      <div style="display:flex; align-items:flex-end; gap:32px; flex:1; justify-content:center;">
+        <div style="text-align:center;"><div style="width:66px; height:66px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; font-family:Fredoka; font-weight:700; color:white; font-size:14px; margin:0 auto 6px;">10.0%</div><span style="font-size:14px;">&#9792; Women</span></div>
+        <div style="text-align:center;"><div style="width:64px; height:64px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; font-family:Fredoka; font-weight:700; color:white; font-size:14px; margin:0 auto 6px;">9.8%</div><span style="font-size:14px;">&#9794; Men</span></div>
+      </div>
+      <span style="font-family:Fredoka; font-weight:700; font-size:12px; padding:4px 12px; border-radius:10px; background:var(--green-light); color:var(--green); white-space:nowrap;">&#8776; equal</span>
+    </div>
+
+    <hr style="border:none; border-top:2px dashed #E0E0E0; margin:0;">
+
+    <!-- CNN -->
+    <div style="display:flex; align-items:center; gap:20px; padding:20px 0;">
+      <div style="width:130px; flex-shrink:0;"><div style="font-family:Fredoka; font-weight:700; font-size:15px;">CNN</div><div style="font-size:11px; color:var(--soft); margin-top:2px;">learned model</div></div>
+      <div style="display:flex; align-items:flex-end; gap:32px; flex:1; justify-content:center;">
+        <div style="text-align:center;"><div style="width:84px; height:84px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; font-family:Fredoka; font-weight:700; color:white; font-size:15px; margin:0 auto 6px;">13.6%</div><span style="font-size:14px;">&#9792; Women</span></div>
+        <div style="text-align:center;"><div style="width:82px; height:82px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; font-family:Fredoka; font-weight:700; color:white; font-size:15px; margin:0 auto 6px;">13.1%</div><span style="font-size:14px;">&#9794; Men</span></div>
+      </div>
+      <span style="font-family:Fredoka; font-weight:700; font-size:12px; padding:4px 12px; border-radius:10px; background:var(--green-light); color:var(--green); white-space:nowrap;">&#8776; equal</span>
+    </div>
+
+    <p class="caption">* sex-specific thresholds. Sex-specific criteria create large gaps; learned models treat both sexes equally.</p>
+  </div>
+
+  <!-- CIRCULARITY -->
+  <div class="caution">
+    <h3>&#9888;&#65039; The twist: what if the answer key has a blind spot?</h3>
+    <p style="font-size:14px; color:#444; line-height:1.6;">Both the voltage criteria and the cardiologist label read the same ECG. The test is partly grading itself. Imaging-referenced studies find that ECG criteria miss more LVH in women. Our data shows the opposite. Our explanation: <b>circularity</b>.</p>
+    <div class="flow" style="margin-top:14px;">
+      <div class="flow-box" style="border-color:var(--coral);"><div class="icon">&#128104;&#8205;&#9877;&#65039;</div><div class="label">Cardiologist</div><div class="sub">reads the ECG</div></div>
+      <span class="flow-arrow" style="color:var(--coral);">&#8594;</span>
+      <div class="flow-box" style="border-color:var(--coral);"><div class="icon">&#128196;</div><div class="label">LVH label</div><div class="sub">our reference</div></div>
+      <span class="flow-arrow" style="color:var(--coral);">&#8592;</span>
+      <div class="flow-box" style="border-color:var(--coral);"><div class="icon">&#9889;</div><div class="label">Voltage rules</div><div class="sub">same ECG!</div></div>
+    </div>
+    <p style="font-size:11px; color:#444; margin-top:12px; line-height:1.6;">We checked differential exclusion (BBB/WPW): only 3 LVH cases excluded, all &#9792;, zero &#9794;. Ruled out as an explanation.</p>
+  </div>
+
+  <!-- FUTURE ANALYSES -->
+  <div class="card" style="background: linear-gradient(135deg, #f0fdf4, #E8F5E9); border: 2px dashed var(--green);">
+    <h2 style="text-align:center;">&#127793; Future Analyses</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-top:14px;">
+      <!-- Future 1: LVH with imaging -->
+      <div style="background:white; border-radius:18px; padding:20px; text-align:center;">
+        <div style="font-size:36px; margin-bottom:8px;">&#128257;</div>
+        <p style="font-family:Fredoka; font-weight:700; font-size:16px; margin-bottom:8px; max-width:none; text-align:center;">Repeat LVH analysis with imaging</p>
+        <p style="font-size:13px; color:#444; text-align:center; max-width:none;">Use echocardiogram or cardiac MRI as an <b>independent reference</b> (measures actual wall thickness, does not read the ECG). This breaks the circularity and resolves the true sex gap direction.</p>
+        <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:12px;">
+          <span style="background:var(--red-light); color:var(--coral); font-family:Fredoka; font-weight:700; font-size:12px; padding:5px 12px; border-radius:10px;">ECG label (circular)</span>
+          <span style="font-size:18px; color:var(--green);">&#8594;</span>
+          <span style="background:var(--green-light); color:var(--green); font-family:Fredoka; font-weight:700; font-size:12px; padding:5px 12px; border-radius:10px;">Echo / MRI &#10003;</span>
+        </div>
+      </div>
+      <!-- Future 2: IG time-point overlay -->
+      <div style="background:white; border-radius:18px; padding:20px; text-align:center;">
+        <div style="font-size:36px; margin-bottom:8px;">&#128506;</div>
+        <p style="font-family:Fredoka; font-weight:700; font-size:16px; margin-bottom:8px; max-width:none; text-align:center;">IG time-point overlay on ECGs</p>
+        <p style="font-size:13px; color:#444; text-align:center; max-width:none;">Overlay Integrated Gradients importance at every time point on individual ECG waveforms. This would show <b>which wave</b> (P, QRS, T) the CNN focused on, not just which lead.</p>
+        <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:12px;">
+          <span style="background:var(--blue-light); color:var(--blue); font-family:Fredoka; font-weight:700; font-size:12px; padding:5px 12px; border-radius:10px;">Lead-level (done)</span>
+          <span style="font-size:18px; color:var(--green);">&#8594;</span>
+          <span style="background:var(--green-light); color:var(--green); font-family:Fredoka; font-weight:700; font-size:12px; padding:5px 12px; border-radius:10px;">Wave-level (future)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANSWERS -->
+  <div class="card" style="background: linear-gradient(135deg, #F3E5F5, #E3F2FD); border:none;">
+    <h2 style="text-align:center;">&#127775; The answers</h2>
+    <div class="answers">
+      <div class="answer-card" style="background: linear-gradient(135deg, #20B2AA, #0D7377);">
+        <div class="aq">Are the models fair?</div>
+        <div class="aa">Almost.</div>
+        <p>Both agree slightly less for women (0.017 lower). Gap grew at the yes/no line: CNN caught 82% of women's MI vs 93% of men's.</p>
+      </div>
+      <div class="answer-card" style="background: linear-gradient(135deg, #FFB347, #E65100);">
+        <div class="aq">Does cleverness help?</div>
+        <div class="aa">Not the gap.</div>
+        <p>XGBoost and CNN had the same gap. The simple model had none, but was too blurry to be sure.</p>
+      </div>
+      <div class="answer-card" style="background: linear-gradient(135deg, #9B59B6, #6A1B9A);">
+        <div class="aq">Older people?</div>
+        <div class="aa">Hardest over 75.</div>
+        <p>Ageing hearts show several problems at once. Specificity dropped most in the elderly.</p>
+      </div>
+      <div class="answer-card" style="background: linear-gradient(135deg, #EF5350, #C62828);">
+        <div class="aq">LVH rulers?</div>
+        <div class="aa">It follows the rule.</div>
+        <p>Same mark for all: no difference. Lower mark for women: fewer missed, but more false alarms. Models: best balance.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="remember">&#128161; Remember: this is agreement with the doctors, not proof of who is truly sick.</div>
+
+  <!-- CHAIN -->
+  <div style="text-align:center; margin: 24px 0 12px;">
+    <p style="font-family:Fredoka; font-weight:700; font-size:15px;">The full chain</p>
+  </div>
+  <div class="chain">
+    <div class="chain-step"><div class="icon">&#128200;</div><div class="lbl">SORT</div><div class="sub">AUROC</div></div>
+    <span class="chain-arrow">&#8594;</span>
+    <div class="chain-step"><div class="icon">&#128202;</div><div class="lbl">COMPARE</div><div class="sub">3 models</div></div>
+    <span class="chain-arrow">&#8594;</span>
+    <div class="chain-step"><div class="icon">&#9986;</div><div class="lbl">CUT</div><div class="sub">Youden's J</div></div>
+    <span class="chain-arrow">&#8594;</span>
+    <div class="chain-step"><div class="icon">&#9878;</div><div class="lbl">CHECK</div><div class="sub">sex + age</div></div>
+    <span class="chain-arrow">&#8594;</span>
+    <div class="chain-step"><div class="icon">&#128269;</div><div class="lbl">EXPLAIN</div><div class="sub">SHAP / IG</div></div>
+    <span class="chain-arrow">&#8594;</span>
+    <div class="chain-step"><div class="icon">&#129657;</div><div class="lbl">LVH</div><div class="sub">7 methods</div></div>
+  </div>
+
+  <div class="footer">
+    <p>Fold 10 (2,143 test ECGs; LVH: 1,842 ECGs, 164 with LVH). All results = agreement with cardiologists.</p>
+    <p class="red">Group 10 for EXSU 500 Fall 2026. Not for clinical use.</p>
+  </div>
+
+</div>
+</body>
+</html>

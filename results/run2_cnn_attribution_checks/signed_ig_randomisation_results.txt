@@ -1,0 +1,88 @@
+Run 2, Model 3: signed integrated gradients, cascading weight randomisation
+Date run: 2026-11-13 08:45:19
+Script: scripts/11_signed_ig_randomisation.py (Python 3.13.14, torch 2.15.0+cpu, threads 6, numpy 2.5.2, pandas 3.0.5, scipy 1.18.1)
+
+SETTINGS
+Model             : results/run2_cnn/model_final.pt (frozen; 09 source guard)
+ECGs              : per class the 3 examples + 50 randomisation true positives of 09 (results/run2_cnn_attribution/examples.csv), on 09's explained window (argmax per-window sigmoid)
+IG                : 09 Explainer.integrated_gradients, baseline zeros, 400 intervals, trapezoid rule, chunks of 51 points, batches of 8 windows; target = class logit
+IG completeness   : (09) rule applied pooled across classes; per-class pass shares on true positives: NORM 1.000 (908/908), MI 0.896 (432/482), STTC 1.000 (464/464), CD 0.866 (363/419), HYP 1.000 (203/203)
+Reference map     : signed trained-model IG from results/run2_cnn_attribution/attr_integrated_gradients_<class>.npz (the maps 09 used)
+Cascade           : ['head.6', 'head.4', 'head.2', 'head.0', 'features.7', 'features.6', 'features.4', 'features.3', 'features.1', 'features.0']; each step torch.manual_seed(50) then reset_parameters() on a deep copy of the model, cumulative (as 09)
+Pearson           : per ECG, signed reference map vs signed map (12 x 250 flattened); NaN if a map is constant; mean over ECGs
+Spearman          : per ECG, signed lead shares (|sum over time of IG per lead| / sum over leads, as 10) of reference vs new; NaN if a vector is constant or has NaN; mean over ECGs
+Step 0            : trained model recomputed vs reference; required mean Pearson within 1e-06 of 1 and mean Spearman >= 0.999
+Torch threads     : 6
+
+CHECKS
+Model source: results/run2_cnn/model_final.pt; stored script 08_run2_cnn.py; stored training ecg_ids equal folds [1, 2, 3, 4, 5, 6, 7, 8] of run2.csv (n_train 16958); stored mean -0.0008279874441968349, SD 0.23192272538564668 used
+Source guard: only results/run2_cnn/model_final.pt is accepted; the stored script name, training ecg_ids and class weights must match; stored class weights (balanced) equal those recomputed from folds [1, 2, 3, 4, 5, 6, 7, 8]: pos {'NORM': 1.1305333333333334, 'MI': 1.9398307023564403, 'STTC': 2.0328458403260607, 'CD': 2.181373810136352, 'HYP': 4.012778040700426}, neg {'NORM': 0.8964897441319518, 'MI': 0.6736315245888616, 'STTC': 0.6630953311957457, 'CD': 0.6486879351235559, 'HYP': 0.5711687436847424} (OK)
+Identity check: fold 10 probabilities (2143 ECGs x 5 classes) reproduced with 08's evaluation path equal fold10_predictions.csv exactly
+ECG set: per class 53 ECGs from examples.csv; window_start equals the recomputed argmax window and the npz for all; all are true positives
+Step 0 NORM: mean Pearson 1.0 (|1 - mean| = 0.0), mean Spearman 1.0, ECGs with Spearman < 1: 0, undefined Pearson 0, undefined Spearman 0, largest absolute map difference 1.1920928955078125e-07
+Step 0 MI: mean Pearson 1.0 (|1 - mean| = 0.0), mean Spearman 1.0, ECGs with Spearman < 1: 0, undefined Pearson 0, undefined Spearman 0, largest absolute map difference 7.450580596923828e-08
+Step 0 STTC: mean Pearson 1.0 (|1 - mean| = 0.0), mean Spearman 1.0, ECGs with Spearman < 1: 0, undefined Pearson 0, undefined Spearman 0, largest absolute map difference 5.960464477539063e-08
+Step 0 CD: mean Pearson 1.0 (|1 - mean| = 0.0), mean Spearman 1.0, ECGs with Spearman < 1: 0, undefined Pearson 0, undefined Spearman 0, largest absolute map difference 1.1920928955078125e-07
+Step 0 HYP: mean Pearson 1.0 (|1 - mean| = 0.0), mean Spearman 1.0, ECGs with Spearman < 1: 0, undefined Pearson 0, undefined Spearman 0, largest absolute map difference 1.1920928955078125e-07
+Step 0 check passed: mean Pearson within 1e-06 of 1 and mean Spearman >= 0.999 for every class (517.9 s)
+Replication: at every step 1-10 and class, the |IG| mean Pearson and n_undefined recomputed here equal randomisation_check.csv (integrated_gradients) exactly
+
+SIGNED IG RANDOMISATION
+class  step layer_randomised  n  mean_pearson_signed_map  n_undefined_pearson  mean_spearman_signed_shares  n_undefined_spearman
+ NORM     0             none 53                      1.0                    0                          1.0                     0
+   MI     0             none 53                      1.0                    0                          1.0                     0
+ STTC     0             none 53                      1.0                    0                          1.0                     0
+   CD     0             none 53                      1.0                    0                          1.0                     0
+  HYP     0             none 53                      1.0                    0                          1.0                     0
+ NORM     1           head.6 53     -0.15871427629153576                    0         0.028103971500197913                     0
+   MI     1           head.6 53     -0.14037716663111235                    0           0.1510753397545851                     0
+ STTC     1           head.6 53      0.18628998171641215                    0           0.3173241852487136                     0
+   CD     1           head.6 53      0.47160063359032955                    0          0.32181026520649164                     0
+  HYP     1           head.6 53       0.4038546172371604                    0           0.3773584905660378                     0
+ NORM     2           head.4 53      -0.4460206083189979                    0          0.21454017680432777                     0
+   MI     2           head.4 53      -0.3700805897263884                    0            0.202401372212693                     0
+ STTC     2           head.4 53      0.25707061934936704                    0          0.29159519725557465                     0
+   CD     2           head.4 53       0.7604447932364491                    0          0.48673967541892077                     0
+  HYP     2           head.4 53       0.3591347762700846                    0           0.3410740203193033                     0
+ NORM     3           head.2 53      0.13319036427356376                    0          0.16981132075471697                     0
+   MI     3           head.2 53      0.08935021014125398                    0           0.1539780973743238                     0
+ STTC     3           head.2 53     -0.17593325584798644                    0           0.1516031138672648                     0
+   CD     3           head.2 53     0.023017672316498414                    0           0.0993534767119673                     0
+  HYP     3           head.2 53      0.21525525030847834                    0          0.31600474996701416                     0
+ NORM     4           head.0 53       0.3028091800926382                    0           0.2537274046708009                     0
+   MI     4           head.0 53     0.059674999571186646                    0          0.24066499538197655                     0
+ STTC     4           head.0 53     -0.10136612999464262                    0           0.0816730439371949                     0
+   CD     4           head.0 53     -0.10214040829422234                    0          0.23103311782557062                     0
+  HYP     4           head.0 53     -0.17552436224133897                    0          0.42776091832695606                     0
+ NORM     5       features.7 53      0.03837096449968015                    0          0.12231165061353742                     0
+   MI     5       features.7 53    -0.048719293717792635                    0          0.21863042617759604                     0
+ STTC     5       features.7 53     -0.13424290420954282                    0           0.1002770814091569                     0
+   CD     5       features.7 53     -0.10255313732638044                    0           0.2633592822272068                     0
+  HYP     5       features.7 53     -0.15853761063504213                    0           0.3204908299247922                     0
+ NORM     6       features.6 53      0.03005880000605042                    0          0.09869375907111758                     0
+   MI     6       features.6 53     -0.04793700295954804                    0          0.12626995645863573                     0
+ STTC     6       features.6 53      0.10829599044344368                    0          0.15292254914896428                     0
+   CD     6       features.6 53     -0.03820557881959253                    0           0.2776091832695607                     0
+  HYP     6       features.6 53      -0.3326832612990294                    0          0.48198970840480276                     0
+ NORM     7       features.4 53       0.0660659657439467                    0          0.01965958569732155                     0
+   MI     7       features.4 53     -0.06308839086647351                    0           0.2050402427760919                     0
+ STTC     7       features.4 53      0.18917863118191192                    0          0.19210977701543738                     0
+   CD     7       features.4 53     -0.11627191068788195                    0           0.2438316400580552                     0
+  HYP     7       features.4 53     -0.32444098991529635                    0           0.5388573690460483                     0
+ NORM     8       features.3 53      0.07412808775321955                    0          0.16994326428288695                     0
+   MI     8       features.3 53      0.05547711608521446                    0           0.2254914896424331                     0
+ STTC     8       features.3 53      0.03963660052376488                    0          0.23367198838896952                     0
+   CD     8       features.3 53    -0.020453590807502326                    0          0.26494260456524604                     0
+  HYP     8       features.3 53     -0.18133820902611444                    0           0.3678585565378019                     0
+ NORM     9       features.1 53      0.08432693010636054                    0          0.24792188943132343                     0
+   MI     9       features.1 53      0.05625641592191834                    0           0.1841931653252408                     0
+ STTC     9       features.1 53       0.1397121666386023                    0           0.2708800633328936                     0
+   CD     9       features.1 53     0.021213372951396275                    0           0.2341997625016493                     0
+  HYP     9       features.1 53     -0.23359620014068389                    0            0.381844570523816                     0
+ NORM    10       features.0 53     0.021836119863584223                    0          0.11663807890222985                     0
+   MI    10       features.0 53       0.0236047999952148                    0           0.1595197255574614                     0
+ STTC    10       features.0 53      0.06801609951793294                    0          0.18155429476184196                     0
+   CD    10       features.0 53    -0.048578434349112944                    0          0.21889431323393588                     0
+  HYP    10       features.0 53     -0.17060533178555334                    0           0.4391080617495713                     0
+
+Run time: 4122.2 s (68.7 min)

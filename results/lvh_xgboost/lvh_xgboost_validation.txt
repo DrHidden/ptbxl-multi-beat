@@ -1,0 +1,18 @@
+scripts/16_lvh_xgboost.py
+Mode: validation. Started 2026-11-24 13:36:09
+
+Step 1: LVH cohort without fold 10: 17814 ECGs; folds seen [np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7), np.int64(8), np.int64(9), np.int64(10)]; no patient_id in two folds (OK)
+  train folds [1, 2, 3, 4, 5, 6, 7, 8]: 15821 ECGs, 1369 positive
+  fold 9: 1993 ECGs, 156 positive
+Step 2: tuning: 400 CV fits in 2325.6 s (0.65 h); fits near the tree ceiling: 0
+Step 3: best combination 8, mean CV AUROC 0.966950 (SD 0.003390), 1 tied
+  Rule G19 edge check
+  Position = (value - low) / (high - low) on the sampling scale (log scale for log-uniform); 0 = low edge, 1 = high edge.
+  Best combination 8: mean CV AUROC 0.966950, SD 0.003390
+  No best hyperparameter sits at a range edge. Check passed, nothing to compare.
+Step 4: refit in 14.7 s, best_iteration 87, scale_pos_weight 10.5566; saved results/lvh_xgboost/model_lvh.json
+Step 5: fold 9 Youden threshold 0.401281 (J = 0.811304, 1 thresholds tied, highest taken)
+  fold 9 AUROC 0.959194, AUPRC 0.711466
+
+Timing: tuning 2325.6 s, refit 14.7 s
+Finished 2026-11-24 14:15:15

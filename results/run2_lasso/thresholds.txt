@@ -1,5 +1,4 @@
 thresholds.csv
-Written: 2026-11-08 22:24:43 by scripts/04_run2_lasso.py
 
 WHAT IT IS
 Youden threshold per superclass, set on fold 9: the predicted probability that maximises sensitivity + specificity - 1 on the fold 9 ROC curve (all distinct probabilities considered). If several tie, the highest is taken; n_thresholds_tied gives the number tied. A record is positive if prob >= threshold.
@@ -28,4 +27,4 @@ Seed              : 50 (random_state of every fit)
 Parallel jobs     : 5
 Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
 AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
-Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv
+Cohort file       : data/cleaned/run2.csv

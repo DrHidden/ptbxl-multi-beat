@@ -1,0 +1,85 @@
+Run 2 bootstrap: shared resamples, Layer 1 intervals, Layer 2 selection
+Date run: 2026-11-13 19:20:15
+Script: scripts/13_bootstrap.py (Python 3.13.14, numpy 2.5.2, pandas 3.0.5, scikit-learn 1.9.1, joblib 1.6.0)
+Run time: 711.3 s
+
+SETTINGS
+Resamples         : 10,000; numpy default_rng(50), one generator, fold 9 first, then fold 10
+Unit              : patient_id; all ECGs of a drawn patient enter together, once per draw
+Strata            : sex; patients drawn with replacement within each sex, each sex keeping its own patient count
+Interval          : percentile, 2.5 and 97.5 (numpy percentile, linear)
+Undefined metric  : skipped in that resample only (no positives or no negatives; macro undefined if any class is undefined); flag = skipped share > 0.05
+AUROC             : sklearn roc_auc_score; macro = unweighted mean of the 5 classes
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Models            : Baseline (results/run2_baseline); LASSO (results/run2_lasso); XGBoost (results/run2_xgboost); CNN (results/run2_cnn)
+
+RESAMPLE FILES (kept local; *.npz is git-ignored)
+resamples_fold9.npz: draws (10000 x n patients, int32: index into patient_id; columns grouped by sex, sorted), patient_id, sex (patients sorted by sex, then patient_id), seed, fold
+resamples_fold10.npz: draws (10000 x n patients, int32: index into patient_id; columns grouped by sex, sorted), patient_id, sex (patients sorted by sex, then patient_id), seed, fold
+
+CHECKS
+Step 1, fold 9: ecg_id, patient_id, sex, NORM, MI, STTC, CD, HYP identical (values and order) across Baseline, LASSO, XGBoost, CNN; every patient has one sex (OK). 2135 ECGs, 1907 patients (sex 0: 985, sex 1: 922)
+Step 1, fold 10: ecg_id, patient_id, sex, NORM, MI, STTC, CD, HYP identical (values and order) across Baseline, LASSO, XGBoost, CNN; every patient has one sex (OK). 2143 ECGs, 1865 patients (sex 0: 947, sex 1: 918)
+Step 2, fold 9: resamples (10000 x 1907) regenerated from seed 50 and reloaded from resamples_fold9.npz are identical; every draw stays within its sex stratum (OK)
+Step 2, fold 10: resamples (10000 x 1865) regenerated from seed 50 and reloaded from resamples_fold10.npz are identical; every draw stays within its sex stratum (OK)
+Step 3, fold 9: full-fold per-class and macro AUROC and AUPRC of all 4 models equal metrics_fold9.csv exactly (48 values, OK)
+Step 3, fold 10: full-fold per-class and macro AUROC and AUPRC of all 4 models equal metrics_fold10.csv exactly (48 values, OK)
+
+LAYER 1, fold 10 (all rows in layer1_intervals.csv)
+   model  fold class metric  estimate   ci_low  ci_high  n_skipped  flag
+Baseline    10  NORM  AUROC  0.761046 0.738831 0.782774          0 False
+Baseline    10    MI  AUROC  0.690408 0.658948 0.721049          0 False
+Baseline    10  STTC  AUROC  0.608103 0.577915 0.637943          0 False
+Baseline    10    CD  AUROC  0.800628 0.772414 0.827396          0 False
+Baseline    10   HYP  AUROC  0.630344 0.592349 0.667917          0 False
+Baseline    10 macro  AUROC  0.698106 0.681959 0.714105          0 False
+Baseline    10  NORM  AUPRC  0.672634 0.635613 0.710861          0 False
+Baseline    10    MI  AUPRC  0.410140 0.368104 0.460025          0 False
+Baseline    10  STTC  AUPRC  0.347450 0.308939 0.393761          0 False
+Baseline    10    CD  AUPRC  0.678831 0.634148 0.720110          0 False
+Baseline    10   HYP  AUPRC  0.173709 0.146799 0.207787          0 False
+Baseline    10 macro  AUPRC  0.456553 0.440975 0.475853          0 False
+   LASSO    10  NORM  AUROC  0.930790 0.919695 0.941167          0 False
+   LASSO    10    MI  AUROC  0.913364 0.898507 0.927147          0 False
+   LASSO    10  STTC  AUROC  0.914793 0.900682 0.927911          0 False
+   LASSO    10    CD  AUROC  0.908208 0.889551 0.926267          0 False
+   LASSO    10   HYP  AUROC  0.879956 0.856401 0.902193          0 False
+   LASSO    10 macro  AUROC  0.909422 0.900960 0.917629          0 False
+   LASSO    10  NORM  AUPRC  0.893040 0.870171 0.913785          0 False
+   LASSO    10    MI  AUPRC  0.803878 0.766792 0.838440          0 False
+   LASSO    10  STTC  AUPRC  0.743382 0.697108 0.792669          0 False
+   LASSO    10    CD  AUPRC  0.835921 0.805598 0.864018          0 False
+   LASSO    10   HYP  AUPRC  0.603024 0.541192 0.663929          0 False
+   LASSO    10 macro  AUPRC  0.775849 0.757406 0.795531          0 False
+ XGBoost    10  NORM  AUROC  0.949672 0.940884 0.958003          0 False
+ XGBoost    10    MI  AUROC  0.945347 0.934925 0.955098          0 False
+ XGBoost    10  STTC  AUROC  0.937741 0.926609 0.948000          0 False
+ XGBoost    10    CD  AUROC  0.922208 0.905660 0.937746          0 False
+ XGBoost    10   HYP  AUROC  0.916267 0.897592 0.933638          0 False
+ XGBoost    10 macro  AUROC  0.934247 0.927330 0.940939          0 False
+ XGBoost    10  NORM  AUPRC  0.931783 0.917548 0.944981          0 False
+ XGBoost    10    MI  AUPRC  0.872838 0.848226 0.895603          0 False
+ XGBoost    10  STTC  AUPRC  0.833764 0.801584 0.863418          0 False
+ XGBoost    10    CD  AUPRC  0.857324 0.829566 0.883003          0 False
+ XGBoost    10   HYP  AUPRC  0.709196 0.654378 0.760268          0 False
+ XGBoost    10 macro  AUPRC  0.840981 0.825380 0.856304          0 False
+     CNN    10  NORM  AUROC  0.948631 0.939750 0.957134          0 False
+     CNN    10    MI  AUROC  0.934827 0.923268 0.945859          0 False
+     CNN    10  STTC  AUROC  0.937806 0.926291 0.948573          0 False
+     CNN    10    CD  AUROC  0.924893 0.909157 0.939956          0 False
+     CNN    10   HYP  AUROC  0.902046 0.881522 0.921558          0 False
+     CNN    10 macro  AUROC  0.929641 0.922588 0.936453          0 False
+     CNN    10  NORM  AUPRC  0.926566 0.909708 0.942022          0 False
+     CNN    10    MI  AUPRC  0.852729 0.824088 0.878939          0 False
+     CNN    10  STTC  AUPRC  0.835403 0.803302 0.865046          0 False
+     CNN    10    CD  AUPRC  0.851357 0.821958 0.878269          0 False
+     CNN    10   HYP  AUPRC  0.658305 0.599968 0.712901          0 False
+     CNN    10 macro  AUPRC  0.824872 0.808515 0.840712          0 False
+
+LAYER 2, fold 9
+candidate  fold9_macro_auroc  difference_from_best    ci_low   ci_high  n_skipped  flag  includes_zero  selected
+ Baseline           0.706049             -0.228508 -0.243808 -0.213841          0 False          False     False
+    LASSO           0.909075             -0.025483 -0.029948 -0.021011          0 False          False     False
+  XGBoost           0.934557              0.000000  0.000000  0.000000          0 False           True      True
+Best: XGBoost; selected: XGBoost
+Note: XGBoost's fold 9 AUROC includes fold 9 early stopping.

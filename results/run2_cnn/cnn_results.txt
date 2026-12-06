@@ -1,0 +1,111 @@
+Run 2, Model 3: CNN (fcn_wang, trained from scratch on the Run 2 cohort)
+Mode: validation-only (fold 10 not loaded)
+Date run: 2026-11-12 10:33:01
+Script: scripts/08_run2_cnn.py (Python 3.13.14 at .venv/Scripts/python.exe, torch 2.15.0+cpu, threads 6, pandas 3.0.5, numpy 2.5.2)
+
+SETTINGS
+  CNN_LEADS = 12
+  CNN_SAMPLING_RATE_HZ = 100
+  WINDOW_SAMPLES = 250
+  WINDOW_STRIDE = 125
+  CONV_FILTERS = (128, 256, 128)
+  CONV_KERNELS = (8, 5, 3)
+  CONV_STRIDE = 1
+  CONV_BIAS = False
+  HEAD_POOLING = concat
+  HEAD_HIDDEN = 128
+  HEAD_DROPOUTS = (0.25, 0.5)
+  CHUNKIFY_TRAIN = False
+  BATCH_SIZE = 128
+  EPOCHS = 50
+  LOSS = binary_cross_entropy_with_logits
+  OPTIMIZER = AdamW
+  WEIGHT_DECAY = 0.01
+  MAX_LR = 0.01
+  ONECYCLE_PCT_START = 0.3
+  ONECYCLE_DIV_FACTOR = 25
+  ONECYCLE_FINAL_DIV_FACTOR = 10000.0
+  ONECYCLE_ANNEAL = cos
+  ONECYCLE_MOMENTUM = (0.95, 0.85)
+  ONECYCLE_BETA2 = 0.99
+  TEST_AGGREGATION = max
+  SEED = 50
+  TRAIN_FOLDS = [1, 2, 3, 4, 5, 6, 7, 8]
+  VALIDATION_FOLD = 9
+  TEST_FOLD = 10
+  CNN2_COHORT_CSV = data/cleaned/run2.csv
+  CNN2_THRESHOLD_RULE = youden
+  CNN2_RECORD_SAMPLES = 1000
+  CNN2_TORCH_THREADS = 6
+  CNN2_KEEP_AWAKE_GRACE_MINUTES = 15
+  CNN2_CLASS_WEIGHT = balanced
+  Architecture: fcn_wang (FcnWang from 02_run1_cnn.py), PyTorch default initialisation (as Run 1)
+  Normalisation: one mean and SD over all values of the Run 2 training-fold signals (folds 1 to 8), recomputed here; not taken from Run 1
+  Inputs: raw 12-lead 100 Hz signals only; age and sex are not inputs
+
+Training rows (folds [1, 2, 3, 4, 5, 6, 7, 8]): 16958; stored in model_final.pt: n_train 16958
+Validation rows (fold 9): 2135
+Test rows (fold 10): not loaded (validation-only)
+Patient separation checked over folds [1, 2, 3, 4, 5, 6, 7, 8, 9]: no patient_id in two folds
+Scaler (folds [1, 2, 3, 4, 5, 6, 7, 8], recomputed from Run 2): mean -0.0008279874441968349, SD 0.23192272538564668
+Class weights (balanced, from folds [1, 2, 3, 4, 5, 6, 7, 8] labels, n 16958): pos {'NORM': 1.1305333333333334, 'MI': 1.9398307023564403, 'STTC': 2.0328458403260607, 'CD': 2.181373810136352, 'HYP': 4.012778040700426}, neg {'NORM': 0.8964897441319518, 'MI': 0.6736315245888616, 'STTC': 0.6630953311957457, 'CD': 0.6486879351235559, 'HYP': 0.5711687436847424}; stored in model_final.pt
+Training loss: BCE weighted per element (y * pos + (1 - y) * neg); fold 9 loss in the log: unweighted
+
+TIMINGS (seconds)
+  data loading: 195.0
+  training, total over 50 epochs: 2812.1
+  fold 9 evaluation, total over 50 epochs: 920.8
+  total (validation-only): 3953.4
+
+TRAINING LOG, last 5 epochs
+ epoch          learning_rate          train_loss          fold9_loss  fold9_macro_auroc   fold9_auroc_NORM     fold9_auroc_MI   fold9_auroc_STTC     fold9_auroc_CD    fold9_auroc_HYP     train_seconds       eval_seconds
+    46  0.0003176797532809746  0.2399786796799976  0.3212956867237161 0.9321181541614875 0.9471288029894155 0.9358763327614026 0.9330521298862927 0.9303439381548746  0.914189567015452  48.6184311999823 19.606015099969227
+    47 0.00017932835484072785 0.23717120220208734 0.32121921573765266 0.9316763100723426  0.947181690185914 0.9356810393330265 0.9313090456525429 0.9309776579790637 0.9132321172111659 66.83655939996243 20.459676800004672
+    48  7.979033100651826e-05  0.2366274638106511 0.31620873459847565    0.9318189830322 0.9469701413999196 0.9357903106560463 0.9326985631045992 0.9305144124935454  0.913121487506889 68.33753389999038  20.15046259999508
+    49 1.9867103418849417e-05 0.23554180634198907 0.32325674037225033 0.9315026308045342 0.9466728175809485 0.9360925504856762 0.9322483547359093 0.9305144124935453 0.9119850187265918 67.78786400001263  25.29628449998563
+    50  4.113867196947555e-08 0.23684140304895432  0.3269774933218677 0.9314392152632746 0.9465945978617574 0.9361855473563313 0.9319419301917746 0.9303884097214845 0.9120855911850251 64.62360089999856 17.799465399992187
+
+THRESHOLDS (Youden, fold 9)
+superclass          threshold           youden_J        sensitivity        specificity  n_thresholds_tied
+      NORM 0.5819982290267944 0.7482889436426923 0.9334741288278775 0.8148148148148148                  1
+        MI  0.609133243560791 0.7188832470787359 0.8886827458256029 0.8302005012531328                  1
+      STTC 0.6166681051254272 0.7246256906337802 0.8901515151515151 0.8344741754822651                  1
+        CD 0.6464081406593323 0.7205814410269967 0.8539553752535497  0.866626065773447                  1
+       HYP 0.6308534741401672 0.6932640590239644 0.8157894736842105 0.8774745853397539                  1
+
+METRICS, FOLD 9 (validation)
+superclass    n  positives              AUROC              AUPRC          threshold        sensitivity        specificity   TP   FP   TN   FN
+      NORM 2135        947 0.9465945978617574 0.9310727279544981 0.5819982290267944 0.9334741288278775 0.8148148148148148  884  220  968   63
+        MI 2135        539 0.9361855473563313 0.8465494316451951  0.609133243560791 0.8886827458256029 0.8302005012531328  479  271 1325   60
+      STTC 2135        528 0.9319419301917746 0.7974434589971701 0.6166681051254272 0.8901515151515151 0.8344741754822651  470  266 1341   58
+        CD 2135        493 0.9303884097214845 0.8564537561435646 0.6464081406593323 0.8539553752535497  0.866626065773447  421  219 1423   72
+       HYP 2135        266 0.9120855911850251 0.6703796524848568 0.6308534741401672 0.8157894736842105 0.8774745853397539  217  229 1640   49
+     macro 2135            0.9314392152632746  0.820379805445057                                                                             
+
+FOLD 10: not loaded, not scored (validation-only run).
+
+================================================================================
+Run 2, Model 3: CNN (fcn_wang, trained from scratch on the Run 2 cohort)
+Mode: full (fold 10 evaluated once; no retraining)
+Date run: 2026-11-12 11:54:21
+Script: scripts/08_run2_cnn.py (Python 3.13.14 at .venv/Scripts/python.exe, torch 2.15.0+cpu, threads 6, pandas 3.0.5, numpy 2.5.2)
+Model loaded: results/run2_cnn/model_final.pt (stored training count n_train 16958)
+Check: stored script name: 08_run2_cnn.py (OK)
+Check: stored training ecg_ids equal folds [1, 2, 3, 4, 5, 6, 7, 8] of run2.csv exactly (n_train 16958) (OK)
+Check: stored mean and SD equal those recomputed from the Run 2 training folds: -0.0008279874441968349, 0.23192272538564668 (OK)
+Check: Source guard: only results/run2_cnn/model_final.pt is accepted; the stored script name, training ecg_ids and class weights must match; stored class weights (balanced) equal those recomputed from folds [1, 2, 3, 4, 5, 6, 7, 8]: pos {'NORM': 1.1305333333333334, 'MI': 1.9398307023564403, 'STTC': 2.0328458403260607, 'CD': 2.181373810136352, 'HYP': 4.012778040700426}, neg {'NORM': 0.8964897441319518, 'MI': 0.6736315245888616, 'STTC': 0.6630953311957457, 'CD': 0.6486879351235559, 'HYP': 0.5711687436847424} (OK)
+Check: fold 9 probabilities equal fold9_predictions.csv exactly (OK)
+Check: fold 9 thresholds equal thresholds.csv exactly (OK)
+Test rows (fold 10): 2143
+Patients shared between test fold and other folds: 0
+Curves written: 10 PNG files
+Full-run time: 310.0 s
+
+METRICS, FOLD 10 (test, evaluated once, at fold 9 thresholds)
+superclass    n  positives              AUROC              AUPRC          threshold        sensitivity        specificity   TP   FP   TN   FN
+      NORM 2143        955 0.9486311632908492 0.9265663977546806 0.5819982290267944 0.9507853403141361 0.8021885521885522  908  235  953   47
+        MI 2143        549  0.934827323775634 0.8527290412358844  0.609133243560791 0.8779599271402551 0.8293601003764115  482  272 1322   67
+      STTC 2143        520  0.937806294137163 0.8354026882057093 0.6166681051254272 0.8923076923076924 0.8330252618607517  464  271 1352   56
+        CD 2143        489  0.924892990408083 0.8513565456331035 0.6464081406593323 0.8568507157464212 0.8506650544135429  419  247 1407   70
+       HYP 2143        261 0.9020464086058282 0.6583045390865336 0.6308534741401672 0.7777777777777778 0.8676939426142402  203  249 1633   58
+     macro 2143            0.9296408360435114 0.8248718423831823                                                                             

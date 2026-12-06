@@ -1,0 +1,23 @@
+scripts/19_lvh_gee_sensitivity.py
+Started 2026-11-24 15:17:52
+
+Step 1: fold 10 evaluation set: 1842 ECGs, 1625 patients, 164 cardiologist-positive (prevalence 0.0890)
+  XGBoost: threshold 0.401281 from fold 9, 309 of 1842 called positive
+  CNN: threshold 0.449995 from fold 9, 372 of 1842 called positive
+  resamples results/lvh/resamples_lvh_fold10.npz: seed 50, fold 10, 10000 x 1625; patient list matches (OK)
+
+Step 2: cardiologist LVH positives by sex and age band written to lvh_label_counts.csv
+
+Step 3: GEE discordance models (rule E13)
+  missed: 1148 rows (154 patients, 7 sources x 164 ECGs), outcome rate 0.4164, exchangeable alpha 0.21654793844766745, converged True, 0.2 s
+  false_call: 11746 rows (1489 patients, 7 sources x 1678 ECGs), outcome rate 0.0850, exchangeable alpha 0.20393998806661956, converged True, 0.9 s
+
+Step 4: sensitivity analyses (rule F), evaluation only
+  primary scenario recomputed for comparison
+  label >= 80: 105 positive of 1842
+  label >= 100: 94 positive of 1842
+  one ECG per patient: 1625 ECGs kept of 1842 (1625 patients)
+  12SL wide rule: 356 positive of 1842
+
+Step 5: wrote 5 tables with notes; 0 sensitivity interval(s) flagged above LVH_BOOT_SKIP_FLAG = 0.05
+Finished 2026-11-24 15:18:07 (15.2 s)

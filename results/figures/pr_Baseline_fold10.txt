@@ -1,0 +1,22 @@
+pr_Baseline_fold10.png
+Written: 2026-11-10 14:07:21 by scripts/07_combined_curves.py
+
+WHAT IT IS
+Baseline, fold 10: precision-recall curves (step) of the 5 superclasses on one plot, colours {'NORM': '#2a78d6', 'MI': '#eb6834', 'STTC': '#1baf7a', 'CD': '#eda100', 'HYP': '#e87ba4'}. Legend '<class> (AUPRC x.xxx, prevalence x.xxx)'; AUPRC = sklearn average_precision_score; prevalence = positives / n; title macro AUPRC = unweighted mean of the 5 class AUPRCs. No no-skill lines.
+
+SOURCE
+results/run2_baseline/fold10_predictions.csv
+results/run2_baseline/metrics_fold10.csv
+
+CHECK (values behind every printed number vs metrics_fold10.csv, full precision)
+Baseline NORM AUPRC: computed 0.6726344702381585, metrics_fold10.csv 0.6726344702381585, printed 0.673, equal
+Baseline NORM prevalence: computed 0.4456369575361643, positives/n in metrics_fold10.csv 0.4456369575361643, printed 0.446, equal
+Baseline MI AUPRC: computed 0.41014044707212993, metrics_fold10.csv 0.41014044707212993, printed 0.410, equal
+Baseline MI prevalence: computed 0.25618292113859076, positives/n in metrics_fold10.csv 0.25618292113859076, printed 0.256, equal
+Baseline STTC AUPRC: computed 0.34745022408776427, metrics_fold10.csv 0.34745022408776427, printed 0.347, equal
+Baseline STTC prevalence: computed 0.24265048996733551, positives/n in metrics_fold10.csv 0.24265048996733551, printed 0.243, equal
+Baseline CD AUPRC: computed 0.6788312644628903, metrics_fold10.csv 0.6788312644628903, printed 0.679, equal
+Baseline CD prevalence: computed 0.2281847876808213, positives/n in metrics_fold10.csv 0.2281847876808213, printed 0.228, equal
+Baseline HYP AUPRC: computed 0.1737087425728922, metrics_fold10.csv 0.1737087425728922, printed 0.174, equal
+Baseline HYP prevalence: computed 0.12179188054129725, positives/n in metrics_fold10.csv 0.12179188054129725, printed 0.122, equal
+Baseline macro AUPRC: computed 0.456553029686767, metrics_fold10.csv 0.456553029686767, printed 0.457, equal

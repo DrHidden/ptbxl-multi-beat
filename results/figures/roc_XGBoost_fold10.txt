@@ -1,0 +1,17 @@
+roc_XGBoost_fold10.png
+Written: 2026-11-10 14:07:22 by scripts/07_combined_curves.py
+
+WHAT IT IS
+XGBoost, fold 10: ROC curves of the 5 superclasses on one plot, colours {'NORM': '#2a78d6', 'MI': '#eb6834', 'STTC': '#1baf7a', 'CD': '#eda100', 'HYP': '#e87ba4'}. Grey dashed diagonal = chance. Legend '<class> (AUROC x.xxx)'; title macro AUROC = unweighted mean of the 5 class AUROCs. No macro-averaged curve.
+
+SOURCE
+results/run2_xgboost/fold10_predictions.csv
+results/run2_xgboost/metrics_fold10.csv
+
+CHECK (values behind every printed number vs metrics_fold10.csv, full precision)
+XGBoost NORM AUROC: computed 0.9496721138082396, metrics_fold10.csv 0.9496721138082396, printed 0.950, equal
+XGBoost MI AUROC: computed 0.9453466208665008, metrics_fold10.csv 0.9453466208665008, printed 0.945, equal
+XGBoost STTC AUROC: computed 0.9377411251718091, metrics_fold10.csv 0.9377411251718091, printed 0.938, equal
+XGBoost CD AUROC: computed 0.922207550389092, metrics_fold10.csv 0.922207550389092, printed 0.922, equal
+XGBoost HYP AUROC: computed 0.9162666275788779, metrics_fold10.csv 0.9162666275788779, printed 0.916, equal
+XGBoost macro AUROC: computed 0.9342468075629039, metrics_fold10.csv 0.9342468075629039, printed 0.934, equal

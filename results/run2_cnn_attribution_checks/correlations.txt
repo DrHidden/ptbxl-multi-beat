@@ -1,0 +1,28 @@
+correlations.csv
+Written: 2026-11-12 14:04:29 by scripts/10_attribution_amplitude_check.py
+
+WHAT IT IS
+Per class and method: Spearman between the 12 mean attribution shares and the 12 mean amplitude shares (spearman_mean_shares), and per ECG Spearman between its attribution and amplitude shares (median, q1, q3, number undefined). n = true positives with defined attribution shares.
+
+ROWS AND COLUMNS
+Rows: 15
+Columns: class, method, n, spearman_mean_shares, per_ecg_spearman_median, per_ecg_spearman_q1, per_ecg_spearman_q3, per_ecg_n_undefined
+
+CHECKS
+Model source: results/run2_cnn/model_final.pt; stored script 08_run2_cnn.py; stored training ecg_ids equal folds [1, 2, 3, 4, 5, 6, 7, 8] of run2.csv (n_train 16958); stored mean -0.0008279874441968349, SD 0.23192272538564668 used
+Source guard: only results/run2_cnn/model_final.pt is accepted; the stored script name, training ecg_ids and class weights must match; stored class weights (balanced) equal those recomputed from folds [1, 2, 3, 4, 5, 6, 7, 8]: pos {'NORM': 1.1305333333333334, 'MI': 1.9398307023564403, 'STTC': 2.0328458403260607, 'CD': 2.181373810136352, 'HYP': 4.012778040700426}, neg {'NORM': 0.8964897441319518, 'MI': 0.6736315245888616, 'STTC': 0.6630953311957457, 'CD': 0.6486879351235559, 'HYP': 0.5711687436847424} (OK)
+NORM: npz ecg_ids in fold 10; ecg_id, window_start, tp and recomputed shares equal per_ecg_lead_shares.csv for both methods; 908 true positives
+MI: npz ecg_ids in fold 10; ecg_id, window_start, tp and recomputed shares equal per_ecg_lead_shares.csv for both methods; 482 true positives
+STTC: npz ecg_ids in fold 10; ecg_id, window_start, tp and recomputed shares equal per_ecg_lead_shares.csv for both methods; 464 true positives
+CD: npz ecg_ids in fold 10; ecg_id, window_start, tp and recomputed shares equal per_ecg_lead_shares.csv for both methods; 419 true positives
+HYP: npz ecg_ids in fold 10; ecg_id, window_start, tp and recomputed shares equal per_ecg_lead_shares.csv for both methods; 203 true positives
+
+SETTINGS
+Explanations      : results/run2_cnn_attribution (attr_<method>_<class>.npz, per_ecg_lead_shares.csv); true positives (tp = 1) only
+Signals           : fold 10, normalised with the mean and SD stored in results/run2_cnn/model_final.pt (as in 09); explained window x[:, start:start+250]
+Amplitude share   : per ECG, sum over time of |x - 0| per lead / 12-lead total (baseline zeros, as in IG)
+Methods           : guided_gradcam_abs and integrated_gradients (|IG|) shares as in 09; integrated_gradients_signed = |sum over time of signed IG| per lead / sum over leads
+IG completeness   : (09) rule applied pooled across classes; per-class pass shares on true positives: NORM 1.000 (908/908), MI 0.896 (432/482), STTC 1.000 (464/464), CD 0.866 (363/419), HYP 1.000 (203/203)
+Correlations      : Spearman between the 12 class-mean attribution shares and the 12 class-mean amplitude shares; per ECG Spearman between its 12 attribution and 12 amplitude shares (median, q1, q3); NaN if a vector is constant or has NaN
+Excess            : mean attribution share - mean amplitude share over the same ECGs (ECGs with undefined attribution shares dropped for that method)
+Bootstrap         : 2000 patient-level resamples per class: the class's true-positive patients (unique patient_id, ascending) drawn with replacement, as many draws as patients, each drawn patient contributing all of their true-positive ECGs; one numpy default_rng(50) for the script, classes in order ['NORM', 'MI', 'STTC', 'CD', 'HYP']; the same resamples are used for all methods of a class; 95% interval = 2.5th and 97.5th percentiles

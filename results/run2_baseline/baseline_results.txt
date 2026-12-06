@@ -14,7 +14,7 @@ Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties ->
 Seed              : 50
 Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
 AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
-Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv
+Cohort file       : data/cleaned/run2.csv
 
 COUNTS PER FOLD (ECGs and positives per superclass)
  strat_fold  ECGs  NORM  MI  STTC  CD  HYP

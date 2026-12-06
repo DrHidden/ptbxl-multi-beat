@@ -1,0 +1,49 @@
+thresholds.csv
+Written: 2026-11-12 11:38:55 by scripts/08_run2_cnn.py
+
+WHAT IT IS
+Youden threshold per superclass on fold 9: the predicted probability that maximises sensitivity + specificity - 1 on the fold 9 ROC curve (all distinct probabilities considered). If several tie, the highest is taken; n_thresholds_tied gives the number tied. A record is positive if prob >= threshold.
+
+ROWS AND COLUMNS
+Rows: 5
+Columns: superclass, threshold, youden_J, sensitivity, specificity, n_thresholds_tied
+
+SETTINGS
+  CNN_LEADS = 12
+  CNN_SAMPLING_RATE_HZ = 100
+  WINDOW_SAMPLES = 250
+  WINDOW_STRIDE = 125
+  CONV_FILTERS = (128, 256, 128)
+  CONV_KERNELS = (8, 5, 3)
+  CONV_STRIDE = 1
+  CONV_BIAS = False
+  HEAD_POOLING = concat
+  HEAD_HIDDEN = 128
+  HEAD_DROPOUTS = (0.25, 0.5)
+  CHUNKIFY_TRAIN = False
+  BATCH_SIZE = 128
+  EPOCHS = 50
+  LOSS = binary_cross_entropy_with_logits
+  OPTIMIZER = AdamW
+  WEIGHT_DECAY = 0.01
+  MAX_LR = 0.01
+  ONECYCLE_PCT_START = 0.3
+  ONECYCLE_DIV_FACTOR = 25
+  ONECYCLE_FINAL_DIV_FACTOR = 10000.0
+  ONECYCLE_ANNEAL = cos
+  ONECYCLE_MOMENTUM = (0.95, 0.85)
+  ONECYCLE_BETA2 = 0.99
+  TEST_AGGREGATION = max
+  SEED = 50
+  TRAIN_FOLDS = [1, 2, 3, 4, 5, 6, 7, 8]
+  VALIDATION_FOLD = 9
+  TEST_FOLD = 10
+  CNN2_COHORT_CSV = data/cleaned/run2.csv
+  CNN2_THRESHOLD_RULE = youden
+  CNN2_RECORD_SAMPLES = 1000
+  CNN2_TORCH_THREADS = 6
+  CNN2_KEEP_AWAKE_GRACE_MINUTES = 15
+  CNN2_CLASS_WEIGHT = balanced
+  Architecture: fcn_wang (FcnWang from 02_run1_cnn.py), PyTorch default initialisation (as Run 1)
+  Normalisation: one mean and SD over all values of the Run 2 training-fold signals (folds 1 to 8), recomputed here; not taken from Run 1
+  Inputs: raw 12-lead 100 Hz signals only; age and sex are not inputs

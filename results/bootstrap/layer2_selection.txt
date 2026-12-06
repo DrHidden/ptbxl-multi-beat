@@ -1,0 +1,16 @@
+layer2_selection.csv: pre-specified Layer 2 model selection on fold 9
+Date run: 2026-11-13 19:20:15
+Script: scripts/13_bootstrap.py (Python 3.13.14, numpy 2.5.2, pandas 3.0.5, scikit-learn 1.9.1, joblib 1.6.0)
+Rule              : candidates in order of simplicity ['Baseline', 'LASSO', 'XGBoost']; metric macro AUROC on fold 9; best = candidate with the highest full-fold value; for every candidate, difference = candidate - best in each resample (paired: same resamples for all candidates); selected = first candidate in order whose 95% percentile interval includes 0
+Columns           : candidate; fold9_macro_auroc (full fold); difference_from_best (full fold); ci_low, ci_high; n_skipped (resamples where either macro AUROC is undefined); flag; includes_zero; selected
+Best              : XGBoost
+Selected          : XGBoost
+Note              : XGBoost's fold 9 AUROC includes fold 9 early stopping (fold 9 was used to choose the number of boosting rounds).
+Resamples         : 10,000; numpy default_rng(50), one generator, fold 9 first, then fold 10
+Unit              : patient_id; all ECGs of a drawn patient enter together, once per draw
+Strata            : sex; patients drawn with replacement within each sex, each sex keeping its own patient count
+Interval          : percentile, 2.5 and 97.5 (numpy percentile, linear)
+Undefined metric  : skipped in that resample only (no positives or no negatives; macro undefined if any class is undefined); flag = skipped share > 0.05
+AUROC             : sklearn roc_auc_score; macro = unweighted mean of the 5 classes
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Models            : Baseline (results/run2_baseline); LASSO (results/run2_lasso); XGBoost (results/run2_xgboost); CNN (results/run2_cnn)

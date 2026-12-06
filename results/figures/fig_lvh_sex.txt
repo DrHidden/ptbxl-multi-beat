@@ -1,0 +1,44 @@
+fig_lvh_sex.pdf and fig_lvh_sex.png
+Built: 2026-11-26 15:52:01 by scripts/23_fig_lvh_sex.py
+Date built: 2026-11-26
+
+WHAT IT IS
+One manuscript figure, full text width, of how often each of the seven methods missed a cardiologist LVH diagnosis and how often it called LVH where the cardiologists did not, shown separately for women and for men on the fold 10 evaluation set.
+
+SOURCE FILES
+  results/lvh/lvh_agreement_sex.csv: the per sex estimates and their 95% intervals, and the cell sizes quoted below.
+  results/lvh/lvh_gaps.csv: the women minus men gap and its 95% interval, rows with stratum_kind 'sex gap' and stratum 'female minus male'.
+Every value in the figure is copied from one of these two files and plotted as stored. Nothing was recomputed and no per-ECG file was opened.
+
+WHAT EACH ELEMENT SHOWS
+  Panel (a), Missed LVH: fn_proportion, the share of the cardiologist LVH cases in that group that the method did not call. Scale 0.0 to 1.0.
+  Panel (b), False LVH calls: fp_proportion, the share of the records without a cardiologist LVH diagnosis that the method did call. Scale 0.0 to 0.25. The two panels use different scales, which both axis labels state.
+  A marker is the stored estimate and the bar through it is the stored 95% interval.
+  Filled circle in vermillion: women. Open square in blue: men. The shape and the fill carry the distinction on their own, so the figure reads in black and white.
+  The thin grey line joins the two sexes of one method, to show the distance between them.
+  The text at the right of each panel is the women minus men gap with its 95% interval, from the gaps file. It is printed in bold where the interval excludes zero; that comparison is the only thing worked out while drawing.
+  Methods are grouped as guideline criteria, the commercial algorithm and the learned models, in the order the paper discusses them.
+
+EVALUATION SET (read from the source file, not typed)
+  Women: 899 ECGs, 77 with a cardiologist LVH diagnosis
+  Men: 943 ECGs, 87 with a cardiologist LVH diagnosis
+
+FORMAT
+  7.16 in wide by 3.2 in tall, the full text width of an IEEE two column page.
+  Font Arial, 8 pt for labels and 7 pt for the gap text; lines 0.75 pt.
+  fig_lvh_sex.pdf is vector with TrueType fonts (pdf.fonttype 42); fig_lvh_sex.png is 600 dpi.
+  Light vertical gridlines only. No title inside the figure: the caption carries it.
+
+CHECKS
+  Step 0: none of the 3 target files exists yet (OK)
+  Step 1: read 28 stored points and 14 stored gaps from results/lvh/lvh_agreement_sex.csv and results/lvh/lvh_gaps.csv
+  Step 1: cell sizes read from the table: women 899 ECGs, 77 with LVH; men 943 ECGs, 87 with LVH
+  Step 2: drew 28 points and printed 14 gaps, 8 of them bold because the interval excludes 0
+  Check: all 28 plotted points and 14 printed gaps equal the stored values to 2 decimals (PASS)
+  Check: no em dash and no en dash anywhere in the figure (PASS)
+
+SETTINGS
+  scripts/config.py section 24 (FIG_LVH_SEX_*). The script holds none of its own.
+  Methods, in figure order: Guideline criteria: Sokolow-Lyon, R in aVL, Cornell (sex-specific), Peguero-Lo Presti (sex-specific); Commercial algorithm: GE 12SL; Learned models: XGBoost, CNN
+  Colours: women #D55E00, men #0072B2 (Okabe-Ito).
+

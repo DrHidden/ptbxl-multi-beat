@@ -1,0 +1,21 @@
+attr_integrated_gradients_HYP.npz
+Written: 2026-11-12 13:03:41 by scripts/09_run2_cnn_attribution.py
+
+WHAT IT IS
+HYP, integrated_gradients: per-ECG attribution maps for every fold 10 positive (261), on the explained window. Arrays: ecg_id, window_start (sample in the 1000-sample record), tp (1 = prob >= fold 9 threshold, 0 = false negative), maps (261 x 12 x 250, float32, PTB-XL lead order; signed IG on the logit). Kept local.
+
+SETTINGS
+Model             : results/run2_cnn/model_final.pt (frozen; source checked)
+Fold              : 10; windows of 250 samples, stride 125; explained window = the one with the maximum sigmoid output for that class (first on ties)
+Target            : logit of the class
+Methods           : ['guided_gradcam_abs', 'integrated_gradients']
+Grad-CAM layer    : features.8 (last conv block after ReLU); map resized to 250 by linear interpolation (align_corners=False) when its length differs
+Guided backprop   : every nn.ReLU (4) replaced by a ReLU passing only positive gradients where the input was positive
+Guided Grad-CAM   : |guided backprop| x Grad-CAM map broadcast over 12 leads (Suh 2024, absolute-value variant)
+IG                : baseline zeros (training mean after normalisation), 400 intervals, trapezoid rule; |IG| for lead shares, agreement, randomisation and overlays
+IG completeness   : |sum(IG) - delta_logit| <= 0.05 x max(|delta_logit|, 0.1), delta_logit = logit(x) - logit(0), for >= 0.95 of explained windows (all positives); stop otherwise. IG points per chunk 51 (memory only); rule applied pooled across classes; per-class pass shares on true positives: NORM 1.000 (908/908), MI 0.896 (432/482), STTC 1.000 (464/464), CD 0.866 (363/419), HYP 1.000 (203/203)
+Grad-CAM caveats  : Guided Grad-CAM: 108 of 908 NORM true positives have all-zero maps and are excluded (n = 800). HYP Grad-CAM randomisation correlations are undefined for all 53 ECGs at step 7 and rest on 8 to 17 ECGs at steps 6, 9 and 10 (constant maps after randomisation; Pearson undefined).
+Lead share        : per ECG, sum over time of |attribution| per lead / 12-lead total; all-zero maps excluded (n_zero_map)
+Randomisation     : cascading, layers ['head.6', 'head.4', 'head.2', 'head.0', 'features.7', 'features.6', 'features.4', 'features.3', 'features.1', 'features.0']; each step torch.manual_seed(50) then reset_parameters() (BatchNorm: weight 1, bias 0, running stats reset)
+Draws             : numpy default_rng(50), classes in order ['NORM', 'MI', 'STTC', 'CD', 'HYP']: 3 examples, then 50 further, from true positives
+Torch threads     : 6; batch 8 windows (implementation choice)

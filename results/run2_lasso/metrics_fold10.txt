@@ -1,5 +1,4 @@
 metrics_fold10.csv
-Written: 2026-11-08 22:48:04 by scripts/04_run2_lasso.py
 
 WHAT IT IS
 Fold 10 (test) metrics per superclass, evaluated once: AUROC, AUPRC (average precision), and at the fold 9 Youden thresholds: sensitivity, specificity, TP, FP, TN, FN. Macro row: unweighted mean of the 5 AUROCs and of the 5 AUPRCs.
@@ -24,4 +23,4 @@ Seed              : 50 (random_state of every fit)
 Parallel jobs     : 5
 Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
 AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
-Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv
+Cohort file       : data/cleaned/run2.csv

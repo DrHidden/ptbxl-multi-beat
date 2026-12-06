@@ -1,0 +1,39 @@
+Run 2, POST HOC: XGBoost minus CNN, paired AUROC difference, fold 10
+Date run: 2026-12-03 15:05:23
+Script: scripts/25_xgb_vs_cnn_fold10_posthoc.py (Python 3.13.14, numpy 2.5.2, pandas 3.0.5, scikit-learn 1.9.1, joblib 1.6.0)
+Run time: 114.6 s (resample metrics 114.1 s)
+
+SETTINGS
+Status            : Post hoc, not pre-specified. This model to model comparison was not part of the analysis plan. It is descriptive: estimates with 95% intervals and no multiplicity correction. The macro row is the comparison of interest; the five per-class rows are descriptive.
+Comparison        : AUROC of XGBoost minus AUROC of CNN, fold 10, whole cohort (config.PAIRED_MODELS order sets the direction)
+Models            : XGBoost (results/run2_xgboost); CNN (results/run2_cnn)
+Predictions       : results/run2_xgboost/fold10_predictions.csv and results/run2_cnn/fold10_predictions.csv, written by the single fold 10 evaluation of each model; read as they are, nothing retrained and fold 10 not re-evaluated
+Pairing           : both models are scored on the same drawn patients inside each resample and the difference is taken there, so the interval accounts for the correlation between the two models
+Resample file     : results/bootstrap/resamples_fold10.npz, reused unchanged; no new draws
+p-value           : Two-sided bootstrap p-value: 2 x the smaller of the share of resampled differences at or below 0 and the share at or above 0, over the resamples where the difference is defined. A difference of exactly 0 counts in both tails, the conservative choice, so the value is capped at 1. With N defined resamples the smallest value this rule can produce is 2 / N (0.0002 at 10,000): a row where one tail is empty is marked p_at_floor = True and its p_value means at or below 0.0002, not zero. This p-value is a bootstrap p-value from the percentile distribution of the paired difference (interval inversion), not a null-centred test; it agrees with the 95% interval by construction. The 95% interval is the primary summary.
+Multiplicity      : no correction; the five class rows are descriptive and their intervals and p-values are not adjusted for the number of classes
+Of interest       : the macro row (of_interest = True); the class rows are descriptive
+Method            : the loader, metric, macro, resample-metric and interval functions of scripts/13_bootstrap.py and the saved-resample loader of scripts/14_layer2.py, imported and not copied, so the settings below are 13's own:
+Resamples         : 10,000; numpy default_rng(50), one generator, fold 9 first, then fold 10
+Unit              : patient_id; all ECGs of a drawn patient enter together, once per draw
+Strata            : sex; patients drawn with replacement within each sex, each sex keeping its own patient count
+Interval          : percentile, 2.5 and 97.5 (numpy percentile, linear)
+Undefined metric  : skipped in that resample only (no positives or no negatives; macro undefined if any class is undefined); flag = skipped share > 0.05
+AUROC             : sklearn roc_auc_score; macro = unweighted mean of the 5 classes
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+
+CHECKS
+Step 0: results/bootstrap/layer2_selection.csv has exactly one selected candidate, XGBoost, as in config.LAYER2_MODELS (OK)
+Step 1: fold 10 predictions of XGBoost and CNN: ecg_id, patient_id, sex, NORM, MI, STTC, CD, HYP identical (values and order); no duplicate ecg_id; every patient has one sex; labels 0/1 (OK). 2143 ECGs, 1865 patients
+Step 2: full-fold AUROC and AUPRC of XGBoost and CNN equal metrics_fold10.csv exactly, per class and macro (24 values) (OK)
+Step 3: resamples results/bootstrap/resamples_fold10.npz: seed 50, fold 10, 10000 x 1865; stored patient_id and sex equal the fold 10 patients (OK)
+Step 4: the macro AUROC difference equals the difference of the two published AUROC values in metrics_fold10.csv (0.004606) (OK)
+
+PAIRED DIFFERENCE (xgb_vs_cnn_fold10_posthoc.csv)
+class metric  AUROC_XGBoost  AUROC_CNN  difference    ci_low  ci_high  p_value  p_at_floor  p_min  n_resamples_defined  n_skipped  flag  n_ecgs  n_patients  positives  of_interest
+ NORM  AUROC       0.949672   0.948631    0.001041 -0.004130 0.006221   0.7022       False 0.0002                10000          0 False    2143        1865        955        False
+   MI  AUROC       0.945347   0.934827    0.010519  0.003475 0.017399   0.0038       False 0.0002                10000          0 False    2143        1865        549        False
+ STTC  AUROC       0.937741   0.937806   -0.000065 -0.006822 0.006141   0.9780       False 0.0002                10000          0 False    2143        1865        520        False
+   CD  AUROC       0.922208   0.924893   -0.002685 -0.014436 0.008956   0.6568       False 0.0002                10000          0 False    2143        1865        489        False
+  HYP  AUROC       0.916267   0.902046    0.014220  0.000902 0.027727   0.0378       False 0.0002                10000          0 False    2143        1865        261        False
+macro  AUROC       0.934247   0.929641    0.004606 -0.000021 0.009060   0.0510       False 0.0002                10000          0 False    2143        1865       <NA>         True

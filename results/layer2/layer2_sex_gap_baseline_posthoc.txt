@@ -1,0 +1,21 @@
+layer2_sex_gap_baseline_posthoc.csv: POST HOC. Baseline sex gap (women minus men), fold 10, with 95% patient-level bootstrap intervals
+Date run: 2026-12-03 14:44:06
+Script: scripts/24_layer2_baseline_sex_gap_posthoc.py (Python 3.13.14, numpy 2.5.2, pandas 3.0.5, scikit-learn 1.9.1, joblib 1.6.0)
+Post hoc, not pre-specified. This baseline sex gap was not part of the Layer 2 analysis plan. It is descriptive: estimates with 95% intervals, no significance testing, no multiplicity correction, and nothing in it is primary.
+AUPRC is reported with prevalence because it depends on prevalence.
+Columns           : model; class (5 superclasses and macro); metric; gap (women minus men, full fold); ci_low, ci_high (gap computed within each resample); n_skipped; flag; primary (False on every row: this analysis is post hoc)
+Status            : Post hoc, not pre-specified. This baseline sex gap was not part of the Layer 2 analysis plan. It is descriptive: estimates with 95% intervals, no significance testing, no multiplicity correction, and nothing in it is primary.
+Model             : Baseline (results/run2_baseline); post hoc, not one of the pre-specified Layer 2 models in config.LAYER2_MODELS
+Predictions       : results/run2_baseline/fold10_predictions.csv, written by the single fold 10 evaluation; read as they are, nothing retrained and fold 10 not re-evaluated
+Primary           : none; the primary column is False on every row (config.POSTHOC_PRIMARY)
+Multiplicity      : no correction; the intervals are not adjusted for the number of classes, metrics or models
+Check             : the XGBoost gaps were recomputed by this script and equal results/layer2/layer2_sex_gap.csv exactly before these outputs were written
+Method            : the metric, interval and table functions of scripts/13_bootstrap.py and scripts/14_layer2.py, imported and not copied, so the settings below are 14's own:
+Fold              : 10
+Sex               : sex, 1 = female, 0 = male; gap = women minus men
+Resamples         : results/bootstrap/resamples_fold10.npz from 13 (10,000, default_rng(50), patients drawn within each sex); no new draws; rows = all ECGs of the drawn patients, once per draw; age-band sizes vary across resamples (not stratified by age)
+Interval          : percentile, 2.5 and 97.5 (numpy percentile, linear), over the resamples where the value is defined
+Undefined metric  : skipped in that resample only (group with no positives or no negatives; macro undefined if any class is undefined; a gap is undefined if either sex's value is); flag = skipped share > 0.05
+AUROC             : sklearn roc_auc_score; macro = unweighted mean of the 5 classes
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+AUPRC             : AUPRC is reported with prevalence because it depends on prevalence.

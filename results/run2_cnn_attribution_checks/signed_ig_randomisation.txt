@@ -1,0 +1,34 @@
+signed_ig_randomisation.csv
+Written: 2026-11-13 09:54:02 by scripts/11_signed_ig_randomisation.py
+
+WHAT IT IS
+Cascading weight randomisation for SIGNED integrated gradients: per class and step (0 = trained model recomputed, check; 1-10 = one more layer re-initialised, output back to first conv, as 09), mean over the 53 ECGs of the Pearson correlation between the signed trained-model map and the signed map (12 x 250 flattened), and of the Spearman correlation between their signed lead-share vectors. n_undefined = ECGs excluded from the mean (constant map or constant/undefined share vector). Report only; no stop rule beyond the checks.
+
+ROWS AND COLUMNS
+Rows: 55
+Columns: class, step, layer_randomised, n, mean_pearson_signed_map, n_undefined_pearson, mean_spearman_signed_shares, n_undefined_spearman
+
+CHECKS
+Model source: results/run2_cnn/model_final.pt; stored script 08_run2_cnn.py; stored training ecg_ids equal folds [1, 2, 3, 4, 5, 6, 7, 8] of run2.csv (n_train 16958); stored mean -0.0008279874441968349, SD 0.23192272538564668 used
+Source guard: only results/run2_cnn/model_final.pt is accepted; the stored script name, training ecg_ids and class weights must match; stored class weights (balanced) equal those recomputed from folds [1, 2, 3, 4, 5, 6, 7, 8]: pos {'NORM': 1.1305333333333334, 'MI': 1.9398307023564403, 'STTC': 2.0328458403260607, 'CD': 2.181373810136352, 'HYP': 4.012778040700426}, neg {'NORM': 0.8964897441319518, 'MI': 0.6736315245888616, 'STTC': 0.6630953311957457, 'CD': 0.6486879351235559, 'HYP': 0.5711687436847424} (OK)
+Identity check: fold 10 probabilities (2143 ECGs x 5 classes) reproduced with 08's evaluation path equal fold10_predictions.csv exactly
+ECG set: per class 53 ECGs from examples.csv; window_start equals the recomputed argmax window and the npz for all; all are true positives
+Step 0 NORM: mean Pearson 1.0 (|1 - mean| = 0.0), mean Spearman 1.0, ECGs with Spearman < 1: 0, undefined Pearson 0, undefined Spearman 0, largest absolute map difference 1.1920928955078125e-07
+Step 0 MI: mean Pearson 1.0 (|1 - mean| = 0.0), mean Spearman 1.0, ECGs with Spearman < 1: 0, undefined Pearson 0, undefined Spearman 0, largest absolute map difference 7.450580596923828e-08
+Step 0 STTC: mean Pearson 1.0 (|1 - mean| = 0.0), mean Spearman 1.0, ECGs with Spearman < 1: 0, undefined Pearson 0, undefined Spearman 0, largest absolute map difference 5.960464477539063e-08
+Step 0 CD: mean Pearson 1.0 (|1 - mean| = 0.0), mean Spearman 1.0, ECGs with Spearman < 1: 0, undefined Pearson 0, undefined Spearman 0, largest absolute map difference 1.1920928955078125e-07
+Step 0 HYP: mean Pearson 1.0 (|1 - mean| = 0.0), mean Spearman 1.0, ECGs with Spearman < 1: 0, undefined Pearson 0, undefined Spearman 0, largest absolute map difference 1.1920928955078125e-07
+Step 0 check passed: mean Pearson within 1e-06 of 1 and mean Spearman >= 0.999 for every class (517.9 s)
+Replication: at every step 1-10 and class, the |IG| mean Pearson and n_undefined recomputed here equal randomisation_check.csv (integrated_gradients) exactly
+
+SETTINGS
+Model             : results/run2_cnn/model_final.pt (frozen; 09 source guard)
+ECGs              : per class the 3 examples + 50 randomisation true positives of 09 (results/run2_cnn_attribution/examples.csv), on 09's explained window (argmax per-window sigmoid)
+IG                : 09 Explainer.integrated_gradients, baseline zeros, 400 intervals, trapezoid rule, chunks of 51 points, batches of 8 windows; target = class logit
+IG completeness   : (09) rule applied pooled across classes; per-class pass shares on true positives: NORM 1.000 (908/908), MI 0.896 (432/482), STTC 1.000 (464/464), CD 0.866 (363/419), HYP 1.000 (203/203)
+Reference map     : signed trained-model IG from results/run2_cnn_attribution/attr_integrated_gradients_<class>.npz (the maps 09 used)
+Cascade           : ['head.6', 'head.4', 'head.2', 'head.0', 'features.7', 'features.6', 'features.4', 'features.3', 'features.1', 'features.0']; each step torch.manual_seed(50) then reset_parameters() on a deep copy of the model, cumulative (as 09)
+Pearson           : per ECG, signed reference map vs signed map (12 x 250 flattened); NaN if a map is constant; mean over ECGs
+Spearman          : per ECG, signed lead shares (|sum over time of IG per lead| / sum over leads, as 10) of reference vs new; NaN if a vector is constant or has NaN; mean over ECGs
+Step 0            : trained model recomputed vs reference; required mean Pearson within 1e-06 of 1 and mean Spearman >= 0.999
+Torch threads     : 6

@@ -2,25 +2,36 @@
 data/raw/
 data/cleaned/*.csv
 *.npz
+app/cases.csv
+app/screenshots/
+# Per-ECG SHAP values for the eight cases, written by app/build_cases.py
+app/case_shap.csv
+# The design prototype, which shows the eight cases' own values
+app/proto/
 
-# Results: 
-results/**
-!results/**/
-!results/**/*.png
-!results/**/metrics_fold*.csv
-!results/**/thresholds.csv
-!results/**/best_c.csv
-!results/**/best_params.csv
-!results/**/shap_importance.csv
-!results/**/lead_importance*.csv
-!results/**/randomised_excess_difference.csv
-results/**/example_*.png
-results/**/*predictions*
+# Results: everything under results/ is public by default (metrics, thresholds,
+# summaries, figures, .txt notes). Only the private files below are blocked.
+# Every .txt note was checked on 2026-12-05: only example_*.txt hold an ecg_id value.
+# The fold9/fold10_predictions.txt notes hold counts and settings only, so they are allowed.
+
+# Per-ECG model outputs: one row per ECG, with ecg_id and patient_id
+results/**/*predictions*.csv
+# Per-ECG arrays and tables: attributions, SHAP values, bootstrap resamples
+results/**/*.npz
 results/**/per_ecg_*
-
-# Models
+results/**/ig_completeness.csv
+# Single-ECG examples: the plot and its note name one real ECG
+results/**/example_*.png
+results/**/example_*.txt
+results/**/examples.csv
+# LVH cohort: one row per ECG or per patient
+results/lvh/lvh_cohort.csv
+results/lvh/lvh_one_per_patient.csv
+results/lvh/lvh_one_per_patient_*.csv
+# Model weights
 results/**/*.pt
 results/**/models/
+results/**/model_lvh.json
 
 # Python
 __pycache__/
@@ -30,4 +41,14 @@ env/
 
 # Archived exploration and Du 2026 verification (not project code)
 archive/
+# doc/ also holds the results inventories (doc/results_inventory_*), which stay local
 doc/
+# Internal audit reports, kept local
+audit/
+# Internal audit tools that build the results inventory; deliberately not published
+tools/results_inventory*.py
+
+CLAUDE.md
+results/**/*.npy
+results/**/*.parquet
+results/**/*.pkl

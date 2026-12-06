@@ -1,5 +1,4 @@
 coefficients.csv
-Written: 2026-11-08 22:24:43 by scripts/04_run2_lasso.py
 
 WHAT IT IS
 Final-model coefficients per superclass (refitted on folds [1, 2, 3, 4, 5, 6, 7, 8] at the best C): intercept and 776 standardised coefficients (per 1 SD of the feature in the training folds), odds ratio per 1 SD = exp(coefficient); nonzero = coefficient != 0.0. train_mean and train_sd are the pipeline scaler's mean and SD (ddof = 0). The intercept has no odds ratio per 1 SD (empty). Fitted with class_weight = balanced, so the intercept reflects the reweighted classes.
@@ -25,4 +24,4 @@ Seed              : 50 (random_state of every fit)
 Parallel jobs     : 5
 Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
 AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
-Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv
+Cohort file       : data/cleaned/run2.csv

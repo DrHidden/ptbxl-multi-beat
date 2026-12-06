@@ -1,0 +1,66 @@
+case_shap.csv: what the viewer's "Why" step shows for each of the 8 cases.
+Built by app/build_cases.py on 2026-12-03.
+
+WHAT THIS IS
+48 rows, 7 columns: case_number, class, source, rank, name, description, value.
+One row per case, per source, per rank, 3 ranks per source.
+  case_number  which of the eight cases the row belongs to
+  class        the single class that case's Why step explains
+  source       'xgboost_shap' or 'cnn_ig_lead_share'
+  rank         1 to 3, largest first
+  name         the 12SL feature name, or the lead
+  description  the same in plain language, built from config.APP2_FEATURE_* (section 26)
+  value        the SHAP value in log-odds, or the lead's share of the attribution (0 to 1)
+
+HOW THE CLASS IS CHOSEN
+config.APP2_WHY_CLASS_PRIORITY, MI, STTC, CD, HYP, NORM: among the
+classes the cardiologists diagnosed, the highest priority one a model got wrong; if both
+models were right on all of them, the highest priority diagnosed class.
+
+WHERE THE NUMBERS COME FROM
+XGBoost  : results/run2_xgboost_shap/shap_values_<class>.npz
+           exact TreeSHAP on fold 10, log-odds scale, as 06 wrote it.
+           Ranked by absolute value; a tie goes to the earlier name in FEATURES_DISTINCT.
+CNN      : results/run2_cnn_attribution/attr_integrated_gradients_<class>.npz
+           the share of the summed absolute attribution carried by each lead, the measure 09
+           defines. 09 computed maps for the cardiologist-positive ECGs of each class only,
+           so 8 of the 8 cases have them. A case explained on a
+           class it was not labelled with has no map, and the viewer says so instead.
+Nothing is re-explained or rescaled here: the stored value is ranked and copied.
+
+COLOUR CONTRAST, step by step viewer (text needs 4.5:1, not text 3.0:1)
+  heading on a card             #9C4163 on #FFFFFF   6.27:1  PASS
+  heading on the page           #9C4163 on #F5F0F2   5.56:1  PASS
+  small label on a card         #A55271 on #FFFFFF   5.19:1  PASS
+  disclaimer on the page        #A55271 on #F5F0F2   4.61:1  PASS
+  done step number              #FFFFFF on #A55271   5.19:1  PASS
+  active step number            #FFFFFF on #9C4163   6.27:1  PASS
+  primary button text           #FFFFFF on #9C4163   6.27:1  PASS
+  body text on a card           #222222 on #FFFFFF  15.91:1  PASS
+  supporting grey on a card     #6B6F76 on #FFFFFF   5.05:1  PASS
+  supporting grey on a row      #6B6F76 on #FAFAFA   4.84:1  PASS
+  supporting grey in a panel    #6B6F76 on #F7F4F5   4.62:1  PASS
+  agrees pill                   #2E7D32 on #E8F5E9   4.56:1  PASS
+  disagrees pill                #C62828 on #FFEBEE   4.92:1  PASS
+  agrees row name               #2E7D32 on #FAFAFA   4.91:1  PASS
+  cardiologist pill             #666666 on #F5F5F5   5.27:1  PASS
+  sex-specific tag              #9C4163 on #F3E4EA   5.10:1  PASS
+  selected quiz button          #9C4163 on #FBF2F5   5.71:1  PASS
+  home card number              #A55271 on #FFFFFF   5.19:1  PASS
+  home card name                #9C4163 on #FFFFFF   6.27:1  PASS
+  home card profile             #6B6F76 on #FFFFFF   5.05:1  PASS
+  home card profile, hover      #6B6F76 on #FBF2F5   4.60:1  PASS
+  selected quiz border          #9C4163 on #FFFFFF   6.27:1  PASS
+  positive bar on its track     #9C4163 on #F0ECED   5.35:1  PASS
+  negative bar on its track     #808080 on #F0ECED   3.37:1  PASS
+  Home button border            #9C4163 on #F5F0F2   5.56:1  PASS
+Not checked, with the reason (config.APP2_CONTRAST_EXEMPT):
+  future step label and number  #CCCCCC  inactive interface component (1.4.3)
+  unselected quiz border        #E0D5D9  decorative; the selected state is checked (1.4.11)
+  stepper line                  #E0D5D9  decorative (1.4.11)
+  bar track                     #F0ECED  decorative; the bar on it is checked (1.4.11)
+  tracing border                #E8E0E3  decorative (1.4.11)
+
+PRIVACY
+case_shap.csv holds per-ECG rows and is never committed (.gitignore: app/case_shap.csv).
+This note holds counts and settings only.

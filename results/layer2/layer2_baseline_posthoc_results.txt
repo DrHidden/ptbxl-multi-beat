@@ -1,0 +1,58 @@
+Run 2 Layer 2, POST HOC: Baseline sex gap, fold 10
+Date run: 2026-12-03 14:44:06
+Script: scripts/24_layer2_baseline_sex_gap_posthoc.py (Python 3.13.14, numpy 2.5.2, pandas 3.0.5, scikit-learn 1.9.1, joblib 1.6.0)
+Run time: 460.1 s (resample metrics 459.4 s)
+
+SETTINGS
+Status            : Post hoc, not pre-specified. This baseline sex gap was not part of the Layer 2 analysis plan. It is descriptive: estimates with 95% intervals, no significance testing, no multiplicity correction, and nothing in it is primary.
+Model             : Baseline (results/run2_baseline); post hoc, not one of the pre-specified Layer 2 models in config.LAYER2_MODELS
+Predictions       : results/run2_baseline/fold10_predictions.csv, written by the single fold 10 evaluation; read as they are, nothing retrained and fold 10 not re-evaluated
+Primary           : none; the primary column is False on every row (config.POSTHOC_PRIMARY)
+Multiplicity      : no correction; the intervals are not adjusted for the number of classes, metrics or models
+Check             : the XGBoost gaps were recomputed by this script and equal results/layer2/layer2_sex_gap.csv exactly before these outputs were written
+Method            : the metric, interval and table functions of scripts/13_bootstrap.py and scripts/14_layer2.py, imported and not copied, so the settings below are 14's own:
+Fold              : 10
+Sex               : sex, 1 = female, 0 = male; gap = women minus men
+Resamples         : results/bootstrap/resamples_fold10.npz from 13 (10,000, default_rng(50), patients drawn within each sex); no new draws; rows = all ECGs of the drawn patients, once per draw; age-band sizes vary across resamples (not stratified by age)
+Interval          : percentile, 2.5 and 97.5 (numpy percentile, linear), over the resamples where the value is defined
+Undefined metric  : skipped in that resample only (group with no positives or no negatives; macro undefined if any class is undefined; a gap is undefined if either sex's value is); flag = skipped share > 0.05
+AUROC             : sklearn roc_auc_score; macro = unweighted mean of the 5 classes
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+AUPRC             : AUPRC is reported with prevalence because it depends on prevalence.
+
+CHECKS
+Step 0: results/bootstrap/layer2_selection.csv has exactly one selected candidate, XGBoost, as in config.LAYER2_MODELS (OK)
+Step 1: fold 10 predictions of Baseline and XGBoost: ecg_id, patient_id, sex, age_band, NORM, MI, STTC, CD, HYP identical (values and order); age_band values within config.AGE_BANDS; every patient has one sex (OK). 2143 ECGs, 1865 patients
+Step 2: whole-cohort full-fold AUROC and AUPRC of Baseline and XGBoost equal metrics_fold10.csv exactly, per class and macro (24 values) (OK)
+Step 3: resamples results/bootstrap/resamples_fold10.npz: seed 50, fold 10, 10000 x 1865; stored patient_id and sex equal the fold 10 patients (OK)
+Step 4: the XGBoost gaps recomputed by this script equal results/layer2/layer2_sex_gap.csv exactly (12 rows x gap, ci_low, ci_high, n_skipped, flag), including macro AUROC -0.017 (-0.031 to -0.004) (OK)
+
+SEX GAP (layer2_sex_gap_baseline_posthoc.csv)
+   model class metric       gap    ci_low  ci_high  n_skipped  flag  primary
+Baseline  NORM  AUROC  0.009062 -0.034473 0.052043          0 False    False
+Baseline  NORM  AUPRC  0.015908 -0.059857 0.085961          0 False    False
+Baseline    MI  AUROC  0.057991 -0.002448 0.117489          0 False    False
+Baseline    MI  AUPRC  0.033194 -0.059581 0.121442          0 False    False
+Baseline  STTC  AUROC -0.034948 -0.095561 0.026765          0 False    False
+Baseline  STTC  AUPRC  0.052150 -0.033507 0.135154          0 False    False
+Baseline    CD  AUROC -0.016088 -0.069192 0.038529          0 False    False
+Baseline    CD  AUPRC -0.055595 -0.140812 0.032037          0 False    False
+Baseline   HYP  AUROC -0.013374 -0.086663 0.061724          0 False    False
+Baseline   HYP  AUPRC -0.026258 -0.088168 0.033113          0 False    False
+Baseline macro  AUROC  0.000529 -0.032354 0.033099          0 False    False
+Baseline macro  AUPRC  0.003880 -0.032832 0.038058          0 False    False
+
+BY SEX (layer2_sex_baseline_posthoc.csv)
+   model class        sex  n_ecgs  n_patients  positives  prevalence    AUROC  AUROC_ci_low  AUROC_ci_high  AUROC_n_skipped  AUROC_flag    AUPRC  AUPRC_ci_low  AUPRC_ci_high  AUPRC_n_skipped  AUPRC_flag
+Baseline  NORM 1 (female)    1038         918        443    0.426782 0.767912      0.737351       0.797333                0       False 0.685566      0.636826       0.734165                0       False
+Baseline    MI 1 (female)    1038         918        252    0.242775 0.721329      0.682320       0.758630                0       False 0.433556      0.367520       0.504340                0       False
+Baseline  STTC 1 (female)    1038         918        291    0.280347 0.584077      0.543140       0.625380                0       False 0.370128      0.320322       0.431745                0       False
+Baseline    CD 1 (female)    1038         918        226    0.217726 0.794444      0.753930       0.832618                0       False 0.650263      0.581909       0.713215                0       False
+Baseline   HYP 1 (female)    1038         918        126    0.121387 0.625244      0.572998       0.676210                0       False 0.162538      0.129191       0.209117                0       False
+Baseline macro 1 (female)    1038         918       <NA>         NaN 0.698601      0.676971       0.719618                0       False 0.460410      0.438241       0.487149                0       False
+Baseline  NORM   0 (male)    1105         947        512    0.463348 0.758850      0.727032       0.790154                0       False 0.669658      0.618151       0.725823                0       False
+Baseline    MI   0 (male)    1105         947        297    0.268778 0.663337      0.616579       0.709404                0       False 0.400363      0.346291       0.466145                0       False
+Baseline  STTC   0 (male)    1105         947        229    0.207240 0.619026      0.574223       0.664328                0       False 0.317978      0.261758       0.389566                0       False
+Baseline    CD   0 (male)    1105         947        263    0.238009 0.810532      0.772244       0.846581                0       False 0.705858      0.646575       0.759884                0       False
+Baseline   HYP   0 (male)    1105         947        135    0.122172 0.638618      0.583896       0.690867                0       False 0.188796      0.149743       0.243432                0       False
+Baseline macro   0 (male)    1105         947       <NA>         NaN 0.698072      0.673744       0.722410                0       False 0.456530      0.434327       0.485583                0       False

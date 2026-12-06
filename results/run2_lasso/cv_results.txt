@@ -1,5 +1,4 @@
 cv_results.csv
-Written: 2026-11-08 22:02:31 by scripts/04_run2_lasso.py
 
 WHAT IT IS
 8-fold cross-validation over strat_fold [1, 2, 3, 4, 5, 6, 7, 8] (each fold held out once): AUROC on the held-out fold for every superclass and every C in the 30-value grid, the mean and SD (ddof = 1) over the 8 splits, the largest saga n_iter over the 8 fits and whether all converged.
@@ -26,4 +25,4 @@ Seed              : 50 (random_state of every fit)
 Parallel jobs     : 5
 Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
 AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
-Cohort file       : C:\Users\Pauleen.Ukpabio\OneDrive - McGill University\ptbxl-multi-beat\data\cleaned\run2.csv
+Cohort file       : data/cleaned/run2.csv

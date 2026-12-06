@@ -1,0 +1,24 @@
+best_params.csv
+Written: 2026-11-09 21:27:13 by scripts/05_run2_xgboost.py
+
+WHAT IT IS
+Best combination per superclass: highest mean CV AUROC over the 8 splits; exact ties take the lowest combination number (n_combinations_tied = number at the maximum). final_*: the final model refitted on folds [1, 2, 3, 4, 5, 6, 7, 8] with that combination, early stopping on fold 9: its scale_pos_weight (negatives / positives in folds [1, 2, 3, 4, 5, 6, 7, 8]), best_iteration (0-based; predictions use rounds 0 to best_iteration) and whether best_iteration >= 1900. The final models are saved in models/xgb_<superclass>.json (XGBoost native JSON, all trees fitted, including the 100 after best_iteration; use iteration_range = (0, best_iteration + 1)).
+
+ROWS AND COLUMNS
+Rows: 5
+Columns: superclass, combination, learning_rate, max_depth, subsample, colsample_bytree, min_child_weight, AUROC_mean, AUROC_sd, n_combinations_tied, final_scale_pos_weight, final_best_iteration, final_near_ceiling
+
+SETTINGS
+Model             : XGBoost (XGBClassifier, binary:logistic), one per superclass (binary relevance), outcomes ['NORM', 'MI', 'STTC', 'CD', 'HYP']
+Inputs            : config.XGB_INPUTS = FEATURES_DISTINCT, 772 12SL columns (age and sex not inputs; duplicates removed: ['HR_Ventr_Global', 'QT_IntCorr_Global', 'Q_On_Global', 'Q_Off_Global'])
+Scaling           : none (XGB_STANDARDISE = False)
+Class imbalance   : scale_pos_weight = negatives / positives on the training rows of each fit
+Search            : randomized, 50 combinations sampled once with numpy default_rng(SEED = 50), same for every class; learning_rate 0.03 to 0.1 (uniform); max_depth 3 to 6 (integer); subsample 0.6 to 1.0 (uniform); colsample_bytree 0.5 to 1.0 (uniform); min_child_weight 1.0 to 10.0 (log-uniform); reg_lambda, reg_alpha, gamma at XGBoost defaults
+Tuning            : 8-fold CV over strat_fold [1, 2, 3, 4, 5, 6, 7, 8], each held out once; AUROC on the held-out fold; best = highest mean AUROC, ties -> lowest combination number
+Early stopping    : eval_set fold 9, eval_metric 'auc', early_stopping_rounds 100, n_estimators ceiling 2000; predictions at best_iteration; near ceiling = best_iteration >= 1900
+tree_method / threads per fit / workers : hist / 1 / 5 (implementation choices)
+Threshold rule    : youden on fold 9 (max sensitivity + specificity - 1; ties -> highest threshold; positive if prob >= threshold)
+Seed              : 50 (search sampling and random_state of every fit)
+Folds             : train [1, 2, 3, 4, 5, 6, 7, 8], validation 9, test 10
+AUPRC             : sklearn average_precision_score; macro = unweighted mean of the 5 classes
+Cohort file       : data/cleaned/run2.csv

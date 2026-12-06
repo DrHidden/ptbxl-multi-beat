@@ -1,0 +1,8 @@
+scripts/17_lvh_cnn.py
+Mode: full. Started 2026-11-24 15:03:44
+
+Step 1: folds seen [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; provenance guard passed (15821 training ECGs, outcome lvh_label, class weights match)
+Step 2: fold 9 identity check PASSED (max difference 0.000e+00)
+Step 3: threshold 0.449995 from fold 9; fold 10 evaluation rows 1842 ECGs, 1625 patients, 164 positive
+Step 4: fold 10 AUROC 0.945613, AUPRC 0.715873, sensitivity 0.902439, specificity 0.866508
+Finished 2026-11-24 15:04:52

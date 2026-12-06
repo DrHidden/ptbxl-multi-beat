@@ -1,0 +1,22 @@
+pr_XGBoost_fold10.png
+Written: 2026-11-10 14:07:22 by scripts/07_combined_curves.py
+
+WHAT IT IS
+XGBoost, fold 10: precision-recall curves (step) of the 5 superclasses on one plot, colours {'NORM': '#2a78d6', 'MI': '#eb6834', 'STTC': '#1baf7a', 'CD': '#eda100', 'HYP': '#e87ba4'}. Legend '<class> (AUPRC x.xxx, prevalence x.xxx)'; AUPRC = sklearn average_precision_score; prevalence = positives / n; title macro AUPRC = unweighted mean of the 5 class AUPRCs. No no-skill lines.
+
+SOURCE
+results/run2_xgboost/fold10_predictions.csv
+results/run2_xgboost/metrics_fold10.csv
+
+CHECK (values behind every printed number vs metrics_fold10.csv, full precision)
+XGBoost NORM AUPRC: computed 0.9317825479835848, metrics_fold10.csv 0.9317825479835848, printed 0.932, equal
+XGBoost NORM prevalence: computed 0.4456369575361643, positives/n in metrics_fold10.csv 0.4456369575361643, printed 0.446, equal
+XGBoost MI AUPRC: computed 0.8728382199693199, metrics_fold10.csv 0.8728382199693199, printed 0.873, equal
+XGBoost MI prevalence: computed 0.25618292113859076, positives/n in metrics_fold10.csv 0.25618292113859076, printed 0.256, equal
+XGBoost STTC AUPRC: computed 0.833763723310877, metrics_fold10.csv 0.833763723310877, printed 0.834, equal
+XGBoost STTC prevalence: computed 0.24265048996733551, positives/n in metrics_fold10.csv 0.24265048996733551, printed 0.243, equal
+XGBoost CD AUPRC: computed 0.8573240904545145, metrics_fold10.csv 0.8573240904545145, printed 0.857, equal
+XGBoost CD prevalence: computed 0.2281847876808213, positives/n in metrics_fold10.csv 0.2281847876808213, printed 0.228, equal
+XGBoost HYP AUPRC: computed 0.709195676163755, metrics_fold10.csv 0.709195676163755, printed 0.709, equal
+XGBoost HYP prevalence: computed 0.12179188054129725, positives/n in metrics_fold10.csv 0.12179188054129725, printed 0.122, equal
+XGBoost macro AUPRC: computed 0.8409808515764101, metrics_fold10.csv 0.8409808515764101, printed 0.841, equal

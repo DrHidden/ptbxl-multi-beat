@@ -1,0 +1,2 @@
+best_combination,at_edge,n_at_edge,best_auroc_mean,best_auroc_sd,interior_combination,interior_auroc_mean,gap,gap_below_sd,passed
+8,,0,0.9669503494432583,0.0033904445939069343,,,,,True
