@@ -72,8 +72,7 @@ cd path\to\ptbxl-multi-beat
 Then open in the terminal.
 
 ## CRediT
-P. Ukpabio led the conceptualization, wrote the software, performed the formal analysis, and contributed to writing the original draft and review and editing. M. Patel supported the conceptualization, conducted investigation, and contributed to writing the original draft and review and editing. S. Wang supported the conceptualization, conducted investigation, and contributed to writing the original draft and review and editing. I. Yogeswaran supported the conceptualization, led data curation, and contributed to writing the original draft, editing, and review and editing.
-
+I. Yogeswaran: Conceptualization (support), Data Curation, Writing (lead, original draft). M. Patel: Conceptualization (support), Investigation, Writing (original draft). P. Ukpabio: Conceptualization (lead), Methodology, Software, Validation, Formal analysis, Visualization, Writing (original draft). S. Wang: Conceptualization (support), Investigation, Writing (original draft). 
 ## Results
 
 Fold 10 (held-out test fold), 95% patient-level bootstrap intervals.
