@@ -160,7 +160,17 @@ Code: MIT License (see [LICENSE](LICENSE)). Data: Creative Commons Attribution 4
 
 ## Use of Generative AI statement
 
-The authors used Claude (Anthropic): Opus 4.6 for coding assistance and language editing, Opus 5.5 for coding assistance and debugging, and Fable 5.2 for auditing the full repository and pipeline. All analytical decisions, model selection, and interpretation of results were made by the team. The entire pipeline was audited programmatically using Fable 5.2 (number reproduction, leakage checks, data boundary verification) and reviewed by P. Ukpabio, who made all analytical decisions and approved all code before commits. All model outputs were reviewed and tested by the authors, and all cited references were verified against the original publications. No text was inserted without revision. The authors take full responsibility for the content of this project.
+We used generative AI throughout this project and describe each use here.
+
+Code: P. Ukpabio wrote the analysis code with Claude Code (Anthropic) as a coding assistant, using Claude Opus 4.6 and later Claude Opus 5.5. P. Ukpabio specified every analytical step (cohort exclusions, data splits, models, thresholds, metrics and equity analyses) and wrote or edited parts of the code directly. Claude Code drafted other parts from those instructions and helped with debugging. P. Ukpabio reviewed each script and its outputs and approved all code before it was committed. 
+
+Pipeline audit: Claude Fable 5.2 audited the full repository. It reproduced the reported numbers from the saved outputs, checked for leakage between the training, validation and test folds, and checked that patient-level data stayed on the local machine. P. Ukpabio reviewed every flagged issue and decided each fix.
+
+Manuscript: ChatGPT (OpenAI, GPT-6) and Claude Opus 4.6 and 5.5 were used for language editing and formatting. No AI text was inserted without author revision.
+
+Learning: P. Ukpabio used Claude as a learning partner throughout the project, to build an understanding of the machine learning and statistical concepts.
+
+All interpretation was reviewed and approved by the authors, and all cited references were checked against the original publications. We take full responsibility for this work.
 
 ## Pauleen's Gift
 
